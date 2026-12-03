@@ -1,34 +1,37 @@
+"""Hash de contraseñas y tokens de acceso JWT."""
+
 from datetime import datetime, timedelta, timezone
-import os
-import secrets
 
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 
-SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_urlsafe(32)
-ALGORITHM = "HS256"
-TOKEN_MINUTES = 60
-passwords = CryptContext(schemes=["bcrypt"], deprecated="auto")
+from src.core.config import ACCESS_TOKEN_MINUTES, JWT_ALGORITHM, SECRET_KEY
+
+password_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
 def hash_password(password: str) -> str:
-    return passwords.hash(password)
+    return password_context.hash(password)
 
 
-def verify_password(password: str, hashed: str) -> bool:
+def verify_password(password: str, password_hash: str) -> bool:
     try:
-        return passwords.verify(password, hashed)
+        return password_context.verify(password, password_hash)
     except (ValueError, TypeError):
         return False
 
 
-def create_token(user_id: int, role: str) -> str:
-    expires = datetime.now(timezone.utc) + timedelta(minutes=TOKEN_MINUTES)
-    return jwt.encode({"sub": str(user_id), "rol": role, "exp": expires}, SECRET_KEY, algorithm=ALGORITHM)
+def create_access_token(*, user_id: int, role: str) -> str:
+    expires_at = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_MINUTES)
+    return jwt.encode(
+        {"sub": str(user_id), "rol": role, "exp": expires_at},
+        SECRET_KEY,
+        algorithm=JWT_ALGORITHM,
+    )
 
 
-def decode_token(token: str) -> dict:
-    return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+def decode_access_token(token: str) -> dict:
+    return jwt.decode(token, SECRET_KEY, algorithms=[JWT_ALGORITHM])
 
 
-__all__ = ["JWTError", "create_token", "decode_token", "hash_password", "verify_password"]
+__all__ = ["JWTError", "create_access_token", "decode_access_token", "hash_password", "verify_password"]

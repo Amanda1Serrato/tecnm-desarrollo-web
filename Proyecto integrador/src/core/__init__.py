@@ -1,1 +1,1 @@
-"""Dependencias y seguridad para el Hito 2."""
+"""Configuración, base de datos y seguridad."""

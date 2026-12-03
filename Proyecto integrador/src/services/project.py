@@ -1,78 +1,99 @@
-from src.core.security import create_token, hash_password, verify_password
-from src.models.entities import Tablero, Tarea, Usuario
-from src.repositories.memory import RepositorioEnMemoria
+"""Reglas de negocio para autenticación, tableros y tareas."""
+
+from sqlalchemy.exc import IntegrityError
+
+from src.core.security import create_access_token, hash_password, verify_password
+from src.models import Tablero, Tarea, Usuario
+from src.repositories.sqlalchemy_repository import SQLAlchemyRepository
 from src.schemas.auth import RegistroIn
 from src.schemas.boards import TableroCreate
 from src.schemas.tasks import TareaCreate
 
 
-class DuplicateUser(Exception):
+class DuplicateUserError(Exception):
     pass
 
 
-class InvalidCredentials(Exception):
+class InvalidCredentialsError(Exception):
     pass
 
 
-class MissingResource(Exception):
+class MissingResourceError(Exception):
     pass
 
 
-class Forbidden(Exception):
+class ForbiddenActionError(Exception):
     pass
 
 
 class ProjectService:
-    def __init__(self, repo: RepositorioEnMemoria):
-        self.repo = repo
+    def __init__(self, repository: SQLAlchemyRepository):
+        self.repository = repository
 
     def register(self, data: RegistroIn) -> Usuario:
-        if self.repo.usuario_por_nombre(data.usuario):
-            raise DuplicateUser
-        return self.repo.crear_usuario(data.usuario, hash_password(data.password))
+        if self.repository.usuario_por_nombre(data.usuario):
+            raise DuplicateUserError
+        try:
+            return self.repository.crear_usuario(
+                usuario=data.usuario, password_hash=hash_password(data.password)
+            )
+        except IntegrityError as exc:
+            raise DuplicateUserError from exc
 
-    def login(self, username: str, password: str) -> str:
-        user = self.repo.usuario_por_nombre(username)
-        if user is None or not verify_password(password, user.password_hash):
-            raise InvalidCredentials
-        return create_token(user.id, user.rol)
+    def login(self, *, usuario: str, password: str) -> str:
+        entity = self.repository.usuario_por_nombre(usuario.strip().lower())
+        if entity is None or not verify_password(password, entity.password_hash):
+            raise InvalidCredentialsError
+        return create_access_token(user_id=entity.id, role=entity.rol)
 
-    def list_boards(self, actor: Usuario) -> list[Tablero]:
-        return self.repo.listar_tableros(actor)
+    def create_board(self, *, data: TableroCreate, actor: Usuario) -> Tablero:
+        return self.repository.crear_tablero(nombre=data.nombre, usuario_id=actor.id)
 
-    def create_board(self, data: TableroCreate, actor: Usuario) -> Tablero:
-        return self.repo.crear_tablero(data.nombre, actor.id)
+    def list_boards(self, *, actor: Usuario) -> list[Tablero]:
+        return self.repository.listar_tableros(actor=actor)
 
-    def list_tasks(self, board_id: int, actor: Usuario) -> list[Tarea]:
-        self._board(board_id, actor)
-        return self.repo.listar_tareas(board_id)
+    def search_boards(self, *, actor: Usuario, text: str) -> list[Tablero]:
+        return self.repository.buscar_tableros(actor=actor, texto=text)
 
-    def create_task(self, board_id: int, data: TareaCreate, actor: Usuario) -> Tarea:
-        board = self._board(board_id, actor)
-        return self.repo.crear_tarea(board, data.titulo, data.estado, data.prioridad)
+    def list_tasks(self, *, tablero_id: int, actor: Usuario) -> list[Tarea]:
+        self._require_board_access(tablero_id=tablero_id, actor=actor)
+        return self.repository.listar_tareas(tablero_id=tablero_id)
 
-    def get_task(self, task_id: int, actor: Usuario) -> Tarea:
-        task = self.repo.tarea_por_id(task_id)
-        if task is None:
-            raise MissingResource
-        self._authorize(self.repo.tablero_por_id(task.tablero_id), actor)
+    def create_task(self, *, tablero_id: int, data: TareaCreate, actor: Usuario) -> Tarea:
+        board = self._require_board_access(tablero_id=tablero_id, actor=actor)
+        # La sesión de la solicitud confirma ambas escrituras juntas. Si falla el
+        # incremento, get_session revierte también la tarea insertada.
+        task = self.repository.crear_tarea(
+            tablero_id=tablero_id,
+            titulo=data.titulo,
+            estado=data.estado,
+            prioridad=data.prioridad,
+        )
+        self.repository.incrementar_contador_tareas(board)
         return task
 
-    def delete_task(self, task_id: int, actor: Usuario) -> None:
-        task = self.repo.tarea_por_id(task_id)
+    def get_task(self, *, tarea_id: int, actor: Usuario) -> Tarea:
+        task = self.repository.tarea_por_id(tarea_id)
         if task is None:
-            raise MissingResource
-        self._authorize(self.repo.tablero_por_id(task.tablero_id), actor)
-        self.repo.eliminar_tarea(task)
+            raise MissingResourceError
+        self._authorize_owner(board=task.tablero, actor=actor)
+        return task
 
-    def _board(self, board_id: int, actor: Usuario) -> Tablero:
-        board = self.repo.tablero_por_id(board_id)
+    def delete_task(self, *, tarea_id: int, actor: Usuario) -> None:
+        task = self.repository.tarea_por_id(tarea_id)
+        if task is None:
+            raise MissingResourceError
+        self._authorize_owner(board=task.tablero, actor=actor)
+        self.repository.eliminar_tarea(task)
+
+    def _require_board_access(self, *, tablero_id: int, actor: Usuario) -> Tablero:
+        board = self.repository.tablero_por_id(tablero_id)
         if board is None:
-            raise MissingResource
-        self._authorize(board, actor)
+            raise MissingResourceError
+        self._authorize_owner(board=board, actor=actor)
         return board
 
     @staticmethod
-    def _authorize(board: Tablero, actor: Usuario) -> None:
+    def _authorize_owner(*, board: Tablero, actor: Usuario) -> None:
         if actor.rol != "admin" and board.usuario_id != actor.id:
-            raise Forbidden
+            raise ForbiddenActionError

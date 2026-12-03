@@ -1,1 +1,1 @@
-"""Repositorios de acceso a datos."""
+"""Repositorios sustituibles por inyección de dependencias."""

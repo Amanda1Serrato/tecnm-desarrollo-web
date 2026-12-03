@@ -1,1 +1,1 @@
-"""DTOs de entrada y salida."""
+"""Contratos Pydantic de entrada y salida."""
