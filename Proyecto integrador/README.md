@@ -156,7 +156,6 @@ docs/            propuesta, acuerdo, decisiones y checkpoints
 - Propuesta: [`docs/00-propuesta.md`](docs/00-propuesta.md).
 - Equipo: [`docs/equipo.md`](docs/equipo.md).
 - Evidencia de ejecuciÃ³n: [`docs/evidencias/README.md`](docs/evidencias/README.md).
-- El commit `4b229b9` estÃ¡ publicado en `main` y tiene los tags [`v0.1-hito1`](https://github.com/Amanda1Serrato/tecnm-desarrollo-web/tree/v0.1-hito1/Proyecto%20integrador), [`v0.2-hito2`](https://github.com/Amanda1Serrato/tecnm-desarrollo-web/tree/v0.2-hito2/Proyecto%20integrador) y [`v0.3-hito3`](https://github.com/Amanda1Serrato/tecnm-desarrollo-web/tree/v0.3-hito3/Proyecto%20integrador). Los tres apuntan al mismo commit acumulado; no hay snapshots histÃ³ricos separados por hito. La guÃ­a permite equipos de tres solo con autorizaciÃ³n docente; completen esa confirmaciÃ³n y las firmas del acuerdo antes de la entrega formal.
 
 ## Hitos
 
@@ -171,3 +170,5 @@ docs/            propuesta, acuerdo, decisiones y checkpoints
 
 
 Los tres tags apuntan a commits acumulativos distintos en orden. Los commits históricos fueron reconstruidos por Codex para separar los estados; los integrantes deben realizar o validar sus propios commits requeridos y completar firmas/autorización docente antes de la entrega formal.
+
+- Revision docente: rama [milestone-snapshots](https://github.com/Amanda1Serrato/tecnm-desarrollo-web/tree/milestone-snapshots). Tags: [v0.1-hito1](https://github.com/Amanda1Serrato/tecnm-desarrollo-web/tree/v0.1-hito1), [v0.2-hito2](https://github.com/Amanda1Serrato/tecnm-desarrollo-web/tree/v0.2-hito2) y [v0.3-hito3](https://github.com/Amanda1Serrato/tecnm-desarrollo-web/tree/v0.3-hito3); cada uno apunta a un commit distinto y acumulativo.

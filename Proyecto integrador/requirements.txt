@@ -1,7 +1,6 @@
 fastapi
 uvicorn[standard]
 httpx
-httpx2
 pydantic>=2,<3
 python-jose[cryptography]
 passlib[bcrypt]
@@ -9,6 +8,3 @@ sqlalchemy>=2,<3
 alembic
 pytest
 python-dotenv
-notebook<7
-ipykernel
-setuptools>=68

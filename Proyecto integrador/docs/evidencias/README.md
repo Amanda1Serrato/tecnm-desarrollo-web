@@ -1,37 +1,28 @@
-﻿# Evidencias de ejecuciÃ³n
+﻿# Evidencias de verificacion
 
-**Fecha de verificaciÃ³n:** 03/12/2026
+Fecha: 03/12/2026
+Entorno: Windows, Python 3.12, SQLite temporal.
 
-**Entorno:** Windows, Python 3.12, SQLite temporal.
+## Pruebas por snapshot
 
-## Suite automatizada
+- `v0.1-hito1`: 8 pruebas aprobadas.
+- `v0.2-hito2`: 18 pruebas acumuladas aprobadas (8 + 10).
+- `v0.3-hito3`: 30 pruebas acumuladas aprobadas (8 + 10 + 12).
 
-Comando ejecutado:
+Comando usado en cada snapshot:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
 ```
 
-Resultado: **30 passed** (8 pruebas Hito 1, 10 Hito 2 y 12 Hito 3).
-
 ## Persistencia y migraciones
 
-En una base SQLite temporal se ejecutÃ³:
+En una base SQLite temporal se ejecutaron `alembic upgrade head`, `alembic check`, `alembic downgrade base` y `alembic upgrade head`. Alembic reporto que no habia diferencias nuevas.
 
-```text
-alembic upgrade head
-alembic check       -> No new upgrade operations detected.
-alembic downgrade base
-alembic upgrade head
-```
+El seed se ejecuto dos veces en una base temporal. El resultado fue 1 usuario administrador, 5 tableros y 5 tareas, sin duplicados.
 
-El seed se ejecutÃ³ dos veces. Resultado final: **1 admin, 5 tableros y 5 tareas**, sin duplicados.
+`python -m pip check` termino con `No broken requirements found.`
 
-## Herramientas
+## Tags y pendientes
 
-- `pip check`: `No broken requirements found.`
-- `compileall` sobre `src`, `scripts`, `migrations` y `tests`: correcto.
-
-La base usada para pruebas se crea fuera del repositorio. No se guardan contraseÃ±as, claves ni tokens en esta evidencia. Los tags `v0.1-hito1`, `v0.2-hito2` y `v0.3-hito3` estÃ¡n publicados sobre el commit acumulado `4b229b9`; las firmas y la autorizaciÃ³n docente siguen pendientes.
-
-
+Los tags `v0.1-hito1`, `v0.2-hito2` y `v0.3-hito3` apuntan a commits acumulativos separados en la rama `milestone-snapshots`. Los snapshots fueron reconstruidos por Codex; no acreditan los commits individuales de cada integrante. Siguen pendientes las firmas del equipo y la autorizacion docente para trabajar en grupo de tres.
