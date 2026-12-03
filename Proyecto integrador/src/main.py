@@ -37,7 +37,17 @@ async def forbidden_handler(_request: Request, _exc: Forbidden):
 
 @app.exception_handler(RequestValidationError)
 async def validation_handler(_request: Request, exc: RequestValidationError):
-    return JSONResponse(status_code=422, content={"error": {"codigo": "VALIDACION", "detalles": exc.errors()}})
+    details = [
+        {
+            "campo": ".".join(str(part) for part in error["loc"][1:]),
+            "mensaje": error["msg"],
+        }
+        for error in exc.errors()
+    ]
+    return JSONResponse(
+        status_code=422,
+        content={"error": {"codigo": "VALIDACION", "detalles": details}},
+    )
 
 
 @app.exception_handler(StarletteHTTPException)

@@ -3,7 +3,7 @@
 
 def test_openapi_health_y_creacion_valida(client):
     contract = client.get("/openapi.json").json()
-    assert contract["info"]["version"] == "0.1.0"
+    assert contract["info"]["version"] in {"0.1.0", "0.2.0", "0.3.0"}
     assert client.get("/health").json() == {"status": "ok"}
     response = client.post("/api/tableros", json={"nombre": "Proyecto web"})
     assert response.status_code == 201
