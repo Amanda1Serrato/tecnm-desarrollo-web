@@ -7,7 +7,7 @@
 
 ## Hito 1 · Contrato y mock
 
-**Fecha de preparación:** 03/12/2026 · **Tag:** pendiente de revisión del equipo
+**Fecha de preparación:** 03/12/2026 · **Tag:** `v0.1-hito1` (publicado en el commit acumulado `4b229b9`)
 
 - **Qué se construyó:** el contrato acumulado conserva los DTOs Pydantic para tableros y tareas, rutas REST, validación de campos, OpenAPI y errores JSON uniformes. `RepositorioEnMemoria` conserva una implementación volátil de referencia; el servidor final usa SQLAlchemy.
 - **Decisión:** representar el dominio Tablero → Tarea con nombres y estados explícitos; validar en el borde HTTP y mantener la relación 1:N.
@@ -18,7 +18,7 @@
 
 ## Hito 2 · Capas y seguridad
 
-**Fecha de preparación:** 03/12/2026 · **Tag:** pendiente de revisión del equipo
+**Fecha de preparación:** 03/12/2026 · **Tag:** `v0.2-hito2` (publicado en el commit acumulado `4b229b9`)
 
 - **Qué se construyó:** routers HTTP, servicio de dominio, repositorio inyectable con `Depends`, registro, contraseñas bcrypt, JWT firmado con `sub`, `rol` y expiración, roles `user`/`admin` y respuestas 401/403 diferenciadas.
 - **Decisión:** validar que el rol dentro del JWT aún coincide con el rol del usuario en la base; una cuenta inexistente o token alterado recibe 401.
@@ -29,7 +29,7 @@
 
 ## Hito 3 · Persistencia y OWASP
 
-**Fecha de preparación:** 03/12/2026 · **Tag:** pendiente de revisión del equipo
+**Fecha de preparación:** 03/12/2026 · **Tag:** `v0.3-hito3` (publicado en el commit acumulado `4b229b9`)
 
 - **Qué se construyó:** modelos SQLAlchemy para usuario, tablero y tarea; SQLite de desarrollo; migración Alembic reversible; seed idempotente con administrador configurable y cinco ejemplos ficticios; contador actualizado en la misma transacción; búsqueda `ilike` con parámetros enlazados; CORS de lista blanca.
 - **Decisión:** SQLite evita servicios adicionales en local. El contador del tablero hace visible una operación compuesta: si falla su actualización, el insert de tarea se revierte en la misma sesión.

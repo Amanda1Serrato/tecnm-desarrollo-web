@@ -14,7 +14,7 @@
 - Rutas protegidas: 401 para falta/token inválido, 403 para recurso ajeno; admin ve todos los tableros.
 - Diez pruebas de auth y autorización en `tests/test_hito2.py`.
 - Suite acumulada: 30/30 pruebas en verde; las diez pruebas de este hito están incluidas.
-- Tag/commit de Hito 2: pendiente de revisión y publicación del equipo.
+- Tag `v0.2-hito2` publicado; comparte el commit acumulado `4b229b9` con los hitos 1 y 3.
 
 ## Siguiente
 

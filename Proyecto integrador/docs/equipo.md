@@ -32,7 +32,7 @@ Los roles son una propuesta de reparto; cada integrante debe poder explicar el p
 - Rama principal: `main`.
 - Ramas de trabajo sugeridas: `feat/[tema]` y `fix/[tema]`.
 - Revisar cada cambio y confirmar que las pruebas pasan antes de integrarlo.
-- Tags previstos: `v0.1-hito1`, `v0.2-hito2`, `v0.3-hito3`, `v1.0-final`.
+- Tags publicados: `v0.1-hito1`, `v0.2-hito2` y `v0.3-hito3` (apuntan al commit acumulado `4b229b9`). Tag futuro: `v1.0-final`.
 - No subir `.env`, claves, bases SQLite locales ni datos personales.
 
 ## 4. Definición de terminado

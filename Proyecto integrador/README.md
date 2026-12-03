@@ -156,13 +156,13 @@ docs/            propuesta, acuerdo, decisiones y checkpoints
 - Propuesta: [`docs/00-propuesta.md`](docs/00-propuesta.md).
 - Equipo: [`docs/equipo.md`](docs/equipo.md).
 - Evidencia de ejecución: [`docs/evidencias/README.md`](docs/evidencias/README.md).
-- El commit `4b229b9` está publicado en `main`. Los tags por hito siguen pendientes. La guía permite equipos de tres solo con autorización docente; completen esa confirmación y las firmas del acuerdo antes de la entrega formal.
+- El commit `4b229b9` está publicado en `main` y tiene los tags [`v0.1-hito1`](https://github.com/Amanda1Serrato/tecnm-desarrollo-web/tree/v0.1-hito1/Proyecto%20integrador), [`v0.2-hito2`](https://github.com/Amanda1Serrato/tecnm-desarrollo-web/tree/v0.2-hito2/Proyecto%20integrador) y [`v0.3-hito3`](https://github.com/Amanda1Serrato/tecnm-desarrollo-web/tree/v0.3-hito3/Proyecto%20integrador). Los tres apuntan al mismo commit acumulado; no hay snapshots históricos separados por hito. La guía permite equipos de tres solo con autorización docente; completen esa confirmación y las firmas del acuerdo antes de la entrega formal.
 
 ## Hitos
 
 | Hito | Resultado implementado | Tag |
 | :--- | :--- | :--- |
-| 1. Contrato y mock | API, validación, errores y pruebas | Pendiente de revisión del equipo |
-| 2. Capas y seguridad | JWT, bcrypt, roles y permisos | Pendiente de revisión del equipo |
-| 3. Persistencia y OWASP | SQLite, Alembic, transacción y controles | Pendiente de revisión del equipo |
+| 1. Contrato y mock | API, validación, errores y pruebas | `v0.1-hito1` (commit acumulado) |
+| 2. Capas y seguridad | JWT, bcrypt, roles y permisos | `v0.2-hito2` (commit acumulado) |
+| 3. Persistencia y OWASP | SQLite, Alembic, transacción y controles | `v0.3-hito3` (commit acumulado) |
 | 4. Producto | SPA, Docker y flujo E2E | Fuera de este alcance |

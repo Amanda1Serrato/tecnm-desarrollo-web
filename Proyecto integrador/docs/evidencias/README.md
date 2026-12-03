@@ -32,4 +32,4 @@ El seed se ejecutó dos veces. Resultado final: **1 admin, 5 tableros y 5 tareas
 - `pip check`: `No broken requirements found.`
 - `compileall` sobre `src`, `scripts`, `migrations` y `tests`: correcto.
 
-La base usada para pruebas se crea fuera del repositorio. No se guardan contraseñas, claves ni tokens en esta evidencia. Para la entrega, el equipo agrega el commit/tag que publique después de revisar y firmar.
+La base usada para pruebas se crea fuera del repositorio. No se guardan contraseñas, claves ni tokens en esta evidencia. Los tags `v0.1-hito1`, `v0.2-hito2` y `v0.3-hito3` están publicados sobre el commit acumulado `4b229b9`; las firmas y la autorización docente siguen pendientes.

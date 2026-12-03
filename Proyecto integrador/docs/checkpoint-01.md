@@ -13,7 +13,7 @@
 - Validación de nombres, títulos, estado y prioridad; errores 422, 404 y 405 con un sobre uniforme.
 - La API final ya usa persistencia SQL para que las pruebas cubran también la entrega acumulativa del Hito 3.
 - Suite acumulada: 30/30 pruebas en verde; los ocho casos del Hito 1 están en `tests/test_hito1.py`.
-- Tag/commit de Hito 1: pendiente de revisión y publicación del equipo.
+- Tag `v0.1-hito1` publicado; comparte el commit acumulado `4b229b9` con los hitos 2 y 3.
 
 ## Siguiente
 

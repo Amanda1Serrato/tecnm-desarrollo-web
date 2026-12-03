@@ -16,7 +16,7 @@
 - Doce pruebas Hito 3 en `tests/test_hito3.py`, además de los casos de Hitos 1 y 2.
 - Resultado actual: 30/30 pruebas pasan; `alembic check` no detecta diferencias y el ciclo upgrade/downgrade/re-upgrade funciona en una base temporal.
 - El seed se ejecutó dos veces y dejó 1 admin, 5 tableros y 5 tareas.
-- Tag/commit de Hito 3: pendiente de revisión y publicación del equipo.
+- Tag `v0.3-hito3` publicado; comparte el commit acumulado `4b229b9` con los hitos 1 y 2.
 
 ## Siguiente
 
