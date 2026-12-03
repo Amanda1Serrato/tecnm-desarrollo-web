@@ -1,14 +1,10 @@
-# Pantera: Tableros y Tareas · Hito 1
+﻿# Pantera: Tableros y Tareas · Hito 2
 
-Prototipo HTTP en memoria para administrar tableros y tareas relacionadas.
+API REST acumulativa para administrar tableros y tareas, organizada en routers, servicios, repositorio en memoria y esquemas. El acceso usa registro, contraseñas con bcrypt, JWT y roles `user`/`admin`.
 
 **Equipo:** Amanda Ideth Serrato Carmano, Orlando Tec Ciau y Eunice Esmeralda Uitzil Tuz
 
-**Dominio:** Tablero → Tarea
-
-**Etapa:** contrato y mock; sin autenticación real ni base de datos.
-
-## Requisitos y ejecución
+## Instalación y ejecución
 
 Python 3.10 o posterior.
 
@@ -19,23 +15,15 @@ pip install -r requirements.txt
 uvicorn src.main:app --reload --port 8000
 ```
 
-Abre <http://127.0.0.1:8000/docs> para Swagger o <http://127.0.0.1:8000/health> para el estado.
+Documentación: <http://127.0.0.1:8000/docs>. La base sigue siendo volátil en esta etapa.
 
-## Pruebas del Hito 1
+## Rutas de autenticación y API
 
-```powershell
-python -m pytest -q tests/test_hito1.py
-```
+- `POST /api/registro`: crea cuenta con rol `user`.
+- `POST /api/token`: valida credenciales y entrega JWT.
+- `GET/POST /api/tableros`: listar o crear tableros propios; admin puede listar todos.
+- `GET/POST /api/tableros/{id}/tareas`: listar o crear tareas con autorización por propietario.
+- `GET/DELETE /api/tareas/{id}`: consultar o borrar tareas autorizadas.
+- `GET /health`: estado del servicio.
 
-Son ocho pruebas HTTP de creación/listado de tableros y tareas, validación, 404, eliminación y 405.
-
-## Rutas
-
-| Método | Ruta | Función |
-| :--- | :--- | :--- |
-| GET | `/health` | Salud |
-| GET/POST | `/api/tableros` | Listar/crear tableros |
-| GET/POST | `/api/tableros/{id}/tareas` | Listar/crear tareas |
-| GET/DELETE | `/api/tareas/{id}` | Consultar/eliminar tareas |
-
-El almacenamiento se pierde al reiniciar; la autenticación y la persistencia se añaden en los hitos siguientes.
+Las pruebas correspondientes están en `tests/test_hito1.py` y `tests/test_hito2.py`.
