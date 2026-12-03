@@ -156,7 +156,7 @@ docs/            propuesta, acuerdo, decisiones y checkpoints
 - Propuesta: [`docs/00-propuesta.md`](docs/00-propuesta.md).
 - Equipo: [`docs/equipo.md`](docs/equipo.md).
 - Evidencia de ejecución: [`docs/evidencias/README.md`](docs/evidencias/README.md).
-- La guía del curso solicita tags y una publicación por hito. Estos cambios están preparados en la copia local; antes de publicarlos, revisen y firmen los documentos del equipo.
+- El commit `4b229b9` está publicado en `main`. Los tags por hito siguen pendientes. La guía permite equipos de tres solo con autorización docente; completen esa confirmación y las firmas del acuerdo antes de la entrega formal.
 
 ## Hitos
 
