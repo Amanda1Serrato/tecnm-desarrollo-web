@@ -35,14 +35,14 @@
 
 ## Hito 3 · Persistencia y OWASP
 
-**Fecha:** [DD/MM/AAAA]  
+**Fecha:** 03/12/2026  
 **Tag:** `v0.3-hito3`
 
-- **Qué construí:** [resumen]
-- **Decisión de diseño:** [esquema, transacción, migración]
-- **Alternativa descartada:** [ ]
-- **Trade-off aceptado:** [ ]
-- **Qué falta para el Hito 4:** [ ]
+- **Qué construí:** los datos pasaron de memoria a **SQLite** con **SQLAlchemy 2.x** (modelos ORM con llave primaria, foránea y relación 1:N) y migración **Alembic** (`alembic upgrade head` / `downgrade base`, verificados). Repositorios ahora reciben la sesión por petición (`get_db`), el registro de usuario se volvió una **operación transaccional** (usuario + tablero "Bienvenida", con rollback si algo falla), se agregó `GET /api/tableros/buscar?texto=` con consulta parametrizada, **CORS con lista blanca** (nunca `*`), manejo global de errores 500 sin trazas y `scripts/seed.py` (admin + demo + 5 tableros de ejemplo). Doce pruebas nuevas (31 en total).
+- **Decisión de diseño:** *unit of work* por petición: los repositorios solo hacen `flush()` y el **servicio** hace `commit()`/`rollback()`. Así la operación compuesta (usuario + tablero de bienvenida) es atómica y cada endpoint cierra su propia transacción. La sesión se cierra siempre en `get_db` (`try/finally`).
+- **Alternativa descartada:** hacer commit dentro de cada repositorio. Se descartó porque rompería la transacción compuesta: si el tablero de bienvenida falla, el usuario quedaría creado a medias.
+- **Trade-off aceptado:** las pruebas crean el esquema con `Base.metadata.create_all` sobre SQLite **en memoria** (aislamiento y velocidad); el esquema de producción lo crea y versiona Alembic, que está probado por separado con `upgrade`/`downgrade`. En SQLite no hay bloqueos de concurrencia real: suficiente para desarrollo y demo, no para producción multiusuario.
+- **Qué falta para el Hito 4:** SPA de una página (login, lista, formulario, eliminar), Dockerfile, variables de entorno listas para desplegar, flujo E2E y demo de 5 minutos.
 
 ---
 
@@ -65,5 +65,5 @@
 | :--- | :--- | :--- | :--- |
 | 1 | Estructura del contrato (DTOs de entrada/salida, códigos de error) y redacción de las 8 pruebas del Hito 1. | Separar `TableroCrear`/`TableroOut`, usar `ErrorNegocio` para 404 y limpiar el almacén entre pruebas. | El filtro `?estado=` se pasó como `Enum` de Pydantic para que un valor fuera de catálogo diera 422 en lugar de ignorarse; los nombres de las pruebas se numeraron para dejar constancia del orden. |
 | 2 | Registro/login con JWT, capas router→servicio→repositorio, RBAC y suite de 10 pruebas. | Inyectar repositorios y servicios con `Depends`; `UsuarioInterno` como único portador del hash. | El aviso de PyJWT por clave HMAC corta (<32 bytes): se amplió el `SECRET_KEY` por defecto y el de `.env.example`. El login se dejó en JSON (no form) para que la SPA use `fetch` sin complicaciones. |
-| 3 | [ ] | [ ] | [ ] |
+| 3 | Estructura de la migración de Alembic (ini/env.py/versión), modelos ORM con SQLAlchemy 2.x (`Mapped`/`mapped_column`) y el patrón de transacción por servicio con `flush()` + `commit()`/`rollback()`. | `get_db` con sesión por petición, migración versionada con `upgrade`/`downgrade` y la operación compuesta del registro (usuario + tablero "Bienvenida"). | Se corrigió el `seed` que pasaba las fechas como texto (SQLite exige objetos `date`) y las pruebas que asumían listas vacías: el registro ahora crea el tablero de bienvenida, así que los tests verifican pertenencia en lugar de contar 0 o 1. La búsqueda se parametrizó con `LIKE` de SQLAlchemy para que `' OR '1'='1` devuelva lista vacía. |
 | 4 | [ ] | [ ] | [ ] |

@@ -14,6 +14,30 @@ from ..services import TableroServicio, TareaServicio
 router = APIRouter(prefix="/api/tableros", tags=["Tableros"])
 
 
+# Declarada antes que las rutas con {tablero_id} por claridad en OpenAPI.
+@router.get(
+    "/buscar",
+    response_model=list[TableroOut],
+    summary="Busca tableros por nombre",
+)
+def buscar_tableros(
+    texto: str = Query(
+        min_length=1,
+        max_length=80,
+        description="Texto que debe contener el nombre del tablero",
+        examples=["integrador"],
+    ),
+    usuario: UsuarioOut = Depends(get_usuario_actual),
+    servicio: TableroServicio = Depends(get_tablero_servicio),
+) -> list[TableroOut]:
+    """Búsqueda con consulta parametrizada (inmune a SQL Injection).
+
+    Un usuario solo busca entre sus tableros; un `admin` busca en todos.
+    Un payload como `' OR '1'='1` devuelve 200 con lista vacía.
+    """
+    return servicio.buscar(usuario, texto)
+
+
 @router.get("", response_model=list[TableroOut], summary="Lista los tableros del usuario")
 def listar_tableros(
     usuario: UsuarioOut = Depends(get_usuario_actual),

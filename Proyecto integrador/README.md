@@ -86,14 +86,15 @@ pytest -q
 | POST | `/api/token` | Login y JWT | No *(Hito 2)* |
 | GET | `/api/tableros` | Lista los míos; admin ve todos | Sí |
 | POST | `/api/tableros` | Crea un tablero | Sí |
+| GET | `/api/tableros/buscar?texto=` | Busca tableros por nombre (parametrizado) | Sí |
 | GET | `/api/tableros/{id}/tareas` | Lista las tareas (`?estado=`) | Sí |
 | POST | `/api/tableros/{id}/tareas` | Crea una tarea | Sí |
 | GET | `/api/tareas/{id}` | Consulta una tarea | Sí |
 | DELETE | `/api/tareas/{id}` | Elimina (dueño o admin) | Sí |
-| GET | `/api/tableros/{id}/resumen` | Cuenta tareas por estado *(Hito 3)* | Sí |
 | GET | `/health` | Estado del servicio | No |
 
-> En el Hito 1 se usa un usuario fijo; desde el Hito 2, la columna **Auth** indica token real.
+> Son **10 endpoints** (el máximo del curso). En el Hito 1 se usa un usuario fijo; desde el Hito 2, la columna **Auth** indica token real.
+> El registro (`POST /api/registro`) crea el usuario y su tablero **"Bienvenida"** en una sola transacción (todo-o-nada).
 
 ## 6. Demo
 
@@ -107,16 +108,16 @@ pytest -q
 | Hito | Fecha | Tag | Estado |
 | --- | --- | --- | --- |
 | 1. Contrato y mock | Sesión 10 | `v0.1-hito1` | [x] |
-| 2. Capas y seguridad | Sesión 20 | `v0.2-hito2` | [ ] |
-| 3. Persistencia y OWASP | Sesión 30 | `v0.3-hito3` | [ ] |
+| 2. Capas y seguridad | Sesión 20 | `v0.2-hito2` | [x] |
+| 3. Persistencia y OWASP | Sesión 30 | `v0.3-hito3` | [x] |
 | 4. Producto | Sesión 40 | `v1.0-final` | [ ] |
 
 ## 8. Decisiones y evidencias
 
 - Decisiones por hito: [`docs/decisiones.md`](docs/decisiones.md)
 - Propuesta: [`docs/00-propuesta.md`](docs/00-propuesta.md)
-- Checkpoints: [`docs/checkpoint-01.md`](docs/checkpoint-01.md)
-- Evidencias: [`docs/evidencias/`](docs/evidencias)
+- Checkpoints: [`docs/checkpoint-01.md`](docs/checkpoint-01.md), [`checkpoint-02.md`](docs/checkpoint-02.md), [`checkpoint-03.md`](docs/checkpoint-03.md)
+- Evidencias: [`docs/evidencias/`](docs/evidencias) — `pytest-hito1/2/3.txt` (31 pruebas en verde) y `demo-viva-hito3.txt` (17/17 verificaciones en vivo)
 
 ## 9. Equipo
 

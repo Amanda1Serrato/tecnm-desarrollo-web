@@ -1,4 +1,6 @@
 """Reglas de negocio de tareas: pertenencia al tablero y permisos de borrado."""
+from sqlalchemy.orm import Session
+
 from ..core.errores import ErrorNegocio
 from ..repositories.tablero_repo import TableroRepositorio
 from ..repositories.tarea_repo import TareaRepositorio
@@ -13,9 +15,11 @@ class TareaServicio:
         self,
         tablero_repo: TableroRepositorio,
         tarea_repo: TareaRepositorio,
+        db: Session,
     ) -> None:
         self.tablero_repo = tablero_repo
         self.tarea_repo = tarea_repo
+        self.db = db
 
     def _tablero_del_usuario(
         self, tablero_id: int, usuario: UsuarioOut
@@ -40,7 +44,13 @@ class TareaServicio:
         self, tablero_id: int, usuario: UsuarioOut, datos: TareaCrear
     ) -> TareaOut:
         self._tablero_del_usuario(tablero_id, usuario)
-        return self.tarea_repo.crear(tablero_id, datos)
+        try:
+            tarea = self.tarea_repo.crear(tablero_id, datos)
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
+        return tarea
 
     def obtener(self, tarea_id: int, usuario: UsuarioOut) -> TareaOut:
         tarea = self.tarea_repo.obtener_por_id(tarea_id)
@@ -57,4 +67,9 @@ class TareaServicio:
         if tablero.usuario_id != usuario.id and usuario.rol != "admin":
             # La guía pide 403 explícito cuando la tarea existe pero no es tuya.
             raise ErrorNegocio("No tienes permiso para eliminar esta tarea", 403)
-        self.tarea_repo.eliminar(tarea_id)
+        try:
+            self.tarea_repo.eliminar(tarea_id)
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise

@@ -35,8 +35,10 @@ def test_03_listar_tableros(cliente, encabezados):
     r = cliente.get("/api/tableros", headers=encabezados)
     assert r.status_code == 200
     assert isinstance(r.json(), list)
-    assert len(r.json()) == 1
-    assert r.json()[0]["nombre"] == "Personal"
+    nombres = [t["nombre"] for t in r.json()]
+    # "Bienvenida" la crea el registro (Hito 3); "Personal" la crea esta prueba.
+    assert "Personal" in nombres
+    assert all(t["usuario_id"] == 1 for t in r.json())
 
 
 def test_04_crear_tarea_valida(cliente, encabezados):

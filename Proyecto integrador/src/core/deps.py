@@ -1,14 +1,17 @@
-"""Dependencias de FastAPI: autenticación JWT e inyección de capas."""
+"""Dependencias de FastAPI: autenticación JWT e inyección de capas.
+
+Cada petición recibe una sesión de base de datos (`get_db`) que se cierra
+al terminar; los repositorios, servicios y el usuario actual comparten
+esa sesión (una sola transacción por petición).
+"""
 import jwt
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy.orm import Session
 
 from ..core.security import decodificar_token
-from ..repositories import (
-    tablero_repositorio,
-    tarea_repositorio,
-    usuario_repositorio,
-)
+from ..db.session import get_db
+from ..repositories import TableroRepositorio, TareaRepositorio, UsuarioRepositorio
 from ..schemas.usuario import UsuarioOut
 from ..services import TableroServicio, TareaServicio, UsuarioServicio
 
@@ -16,16 +19,18 @@ _bearer = HTTPBearer(auto_error=False)
 
 
 # ------------------------------------------------------------------ servicios
-def get_usuario_servicio() -> UsuarioServicio:
-    return UsuarioServicio(usuario_repositorio)
+def get_usuario_servicio(db: Session = Depends(get_db)) -> UsuarioServicio:
+    return UsuarioServicio(
+        UsuarioRepositorio(db), TableroRepositorio(db), db
+    )
 
 
-def get_tablero_servicio() -> TableroServicio:
-    return TableroServicio(tablero_repositorio)
+def get_tablero_servicio(db: Session = Depends(get_db)) -> TableroServicio:
+    return TableroServicio(TableroRepositorio(db), db)
 
 
-def get_tarea_servicio() -> TareaServicio:
-    return TareaServicio(tablero_repositorio, tarea_repositorio)
+def get_tarea_servicio(db: Session = Depends(get_db)) -> TareaServicio:
+    return TareaServicio(TableroRepositorio(db), TareaRepositorio(db), db)
 
 
 # --------------------------------------------------------------- autenticación

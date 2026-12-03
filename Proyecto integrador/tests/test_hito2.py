@@ -66,10 +66,12 @@ def test_06_tableros_sin_token(cliente):
 
 
 def test_07_tableros_con_token(cliente, encabezados):
-    """Con token válido, GET /api/tableros responde 200."""
+    """Con token válido, GET /api/tableros responde 200 con sus tableros."""
     r = cliente.get("/api/tableros", headers=encabezados)
     assert r.status_code == 200
-    assert r.json() == []
+    # El registro dejó el tablero "Bienvenida" (operación compuesta del Hito 3).
+    nombres = [t["nombre"] for t in r.json()]
+    assert "Bienvenida" in nombres
 
 
 def test_08_usuario_solo_ve_sus_tableros(cliente, encabezados):
@@ -80,7 +82,10 @@ def test_08_usuario_solo_ve_sus_tableros(cliente, encabezados):
     otros = registrar_y_token(cliente, "barbara")
     r = cliente.get("/api/tableros", headers=otros)
     assert r.status_code == 200
-    assert r.json() == []
+    # Barbara ve sus propios tableros (su "Bienvenida"), nunca los de Amanda.
+    nombres = [t["nombre"] for t in r.json()]
+    assert "Tablero de amanda" not in nombres
+    assert "Bienvenida" in nombres
 
 
 def test_09_admin_ve_todos_los_tableros(cliente, encabezados, encabezados_admin):

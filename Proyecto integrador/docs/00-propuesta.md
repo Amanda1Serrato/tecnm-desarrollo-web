@@ -62,9 +62,10 @@ Máximo 10. Marca con `*` los que existen desde el Hito 1.
 | 7 | GET | `/api/tareas/{id}` | Consulta una tarea | Sí | 1* |
 | 8 | DELETE | `/api/tareas/{id}` | Elimina (dueño o admin) | Sí | 1* |
 | 9 | GET | `/health` | Estado del servicio | No | 1* |
-| 10 | GET | `/api/tableros/{id}/resumen` | Cuenta tareas por estado | Sí | 3 |
+| 10 | GET | `/api/tableros/buscar?texto=` | Busca tableros por nombre (SQL parametrizado) | Sí | 3 |
 
 > En el Hito 1 se usa un usuario fijo; la autenticación real llega en el Hito 2.
+> **Cambio documentado (Hito 3):** el punto 10 era `GET /api/tableros/{id}/resumen`; se sustituyó por el endpoint de **búsqueda** porque la guía del Hito 3 exige demostrar consultas parametrizadas contra SQL Injection y el máximo del curso es de 10 endpoints. Se mantiene en 10.
 
 ## 4. Reglas de negocio
 
@@ -72,7 +73,7 @@ Máximo 10. Marca con `*` los que existen desde el Hito 1.
 2. Solo el dueño ve sus tableros y tareas; un usuario con rol `admin` ve los de todos.
 3. Solo el dueño o un `admin` pueden eliminar una tarea; cualquier otro usuario recibe **403**.
 4. Filtro por estado: `GET /api/tableros/{id}/tareas?estado=pendiente`.
-5. El resumen del tablero (`/resumen`, Hito 3) devuelve el total de tareas y el conteo por estado.
+5. Búsqueda (`/buscar`, Hito 3): `GET /api/tableros/buscar?texto=...` devuelve los tableros cuyo nombre contiene el texto, con consulta SQL **parametrizada** (un payload como `' OR '1'='1` devuelve 200 con lista vacía, nunca toda la tabla). Un usuario solo busca entre sus tableros; un `admin` busca en todos.
 
 ## 5. Casos de prueba del Hito 1
 
