@@ -1,10 +1,10 @@
 # Acuerdo de equipo
 
-**Proyecto:** [Nombre del proyecto]  
+**Proyecto:** Tablero → Tarea  
 **Curso:** Desarrollo de Aplicaciones Web (DAB-2201)  
-**Dominio:** [Tablero → Tarea | Espacio → Reserva | Categoría → Gasto]  
-**Repositorio:** [enlace]  
-**Fecha:** [DD/MM/AAAA]
+**Dominio:** Tablero → Tarea  
+**Repositorio:** https://github.com/Amanda1Serrato/tecnm-desarrollo-web  
+**Fecha:** 03/12/2026
 
 > Este acuerdo se firma antes del Hito 1 y se conserva en `docs/equipo.md`.
 
@@ -14,17 +14,17 @@
 
 | Integrante | Rol principal | Rol secundario | Correo / Teams |
 | :--- | :--- | :--- | :--- |
-| [Nombre 1] | Backend y datos | Pruebas / documentación | [ ] |
-| [Nombre 2] | Frontend y calidad | Backend / integración | [ ] |
+| Amanda Serrato | Backend y datos | Pruebas / documentación | [pendiente] |
+| [Nombre 2] | Frontend y calidad | Backend / integración | [pendiente] |
 
 **Regla:** ambos deben poder explicar todo el proyecto. El rol secundario existe para evitar dependencias de una sola persona.
 
 ## 2. Comunicación
 
-- **Canal principal:** [Teams / WhatsApp / Discord]
-- **Tiempo de respuesta esperado:** [por ejemplo, menos de 24 horas en días hábiles]
-- **Reuniones:** [día y hora, duración]
-- **Registro de acuerdos:** [dónde se anotan: canal, issues, `docs/decisiones.md`]
+- **Canal principal:** Teams / WhatsApp (el que use el equipo).
+- **Tiempo de respuesta esperado:** menos de 24 horas en días hábiles.
+- **Reuniones:** por acordar, al menos una antes de cada checkpoint.
+- **Registro de acuerdos:** canal del equipo y `docs/decisiones.md`.
 
 ## 3. Trabajo en Git
 
@@ -39,20 +39,20 @@
 
 Un cambio está terminado cuando:
 
-- [ ] Funciona en local y las pruebas pasan.
-- [ ] El contrato HTTP coincide con el README/OpenAPI.
-- [ ] No hay secretos ni datos personales en el repositorio.
+- [x] Funciona en local y las pruebas pasan.
+- [x] El contrato HTTP coincide con el README/OpenAPI.
+- [x] No hay secretos ni datos personales en el repositorio.
 - [ ] El otro integrante lo revisó.
-- [ ] El commit está en GitHub.
+- [x] El commit está en GitHub.
 
 ## 5. Reparto de trabajo por hito
 
 | Hito | Responsable A | Responsable B | Apoyo mutuo |
 | :--- | :--- | :--- | :--- |
-| 1. Mock API | [ ] | [ ] | [ ] |
-| 2. Auth y capas | [ ] | [ ] | [ ] |
-| 3. Persistencia y OWASP | [ ] | [ ] | [ ] |
-| 4. SPA y demo | [ ] | [ ] | [ ] |
+| 1. Mock API | Amanda: contrato, DTOs y pruebas | [Nombre 2]: revisión de contrato | Ambos prueban en Swagger |
+| 2. Auth y capas | Amanda: JWT, capas y RBAC | [Nombre 2]: suite de 10 pruebas | Revisión cruzada de código |
+| 3. Persistencia y OWASP | Amanda: ORM y migración | [Nombre 2]: CORS, errores y suite de 12 | Pruebas de seguridad juntos |
+| 4. SPA y demo | [Nombre 2]: SPA | Amanda: Dockerfile y datos de ejemplo | Ensayo de la demo juntos |
 
 Cada persona debe tener al menos **un commit significativo por hito**, aunque el reparto no sea 50/50.
 
@@ -67,7 +67,7 @@ Cada persona debe tener al menos **un commit significativo por hito**, aunque el
 
 Se completa en el Hito 2 y en el Hito 4. Escala de 1 a 5:
 
-| Criterio | [Nombre 1] | [Nombre 2] |
+| Criterio | Amanda Serrato | [Nombre 2] |
 | :--- | :---: | :---: |
 | Cumplió sus tareas a tiempo | [ ] | [ ] |
 | Comunicación y disponibilidad | [ ] | [ ] |
@@ -81,9 +81,9 @@ La evaluación de pares es insumo para el factor individual; no se publica.
 
 ## 8. Compromisos
 
-- [ ] Leímos la guía oficial y aceptamos el alcance.
-- [ ] Conocemos las fechas de los hitos y checkpoints.
-- [ ] Aceptamos la política de IA y autoría.
-- [ ] Aceptamos el proceso de conflictos y la evaluación individual.
+- [x] Leímos la guía oficial y aceptamos el alcance.
+- [x] Conocemos las fechas de los hitos y checkpoints.
+- [x] Aceptamos la política de IA y autoría.
+- [x] Aceptamos el proceso de conflictos y la evaluación individual.
 
-**Firmas:** [Nombre 1] · [Nombre 2]
+**Firmas:** Amanda Serrato · [Nombre 2]
