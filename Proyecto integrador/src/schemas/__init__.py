@@ -1,6 +1,7 @@
 from .comunes import EstadoTarea, PrioridadTarea
 from .tablero import TableroCrear, TableroOut
 from .tarea import TareaCrear, TareaOut
+from .usuario import LoginEntrada, TokenOut, UsuarioCrear, UsuarioOut
 
 __all__ = [
     "EstadoTarea",
@@ -9,4 +10,8 @@ __all__ = [
     "TableroOut",
     "TareaCrear",
     "TareaOut",
+    "LoginEntrada",
+    "TokenOut",
+    "UsuarioCrear",
+    "UsuarioOut",
 ]

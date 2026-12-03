@@ -1,32 +1,34 @@
 """Proyecto Integrador · Dominio Tablero → Tarea.
 
-Hito 1: API en memoria con validación, errores semánticos y OpenAPI.
+Hito 2: capas router → servicio → repositorio, registro/login con JWT y roles.
 """
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from .core.errores import ErrorNegocio
-from .routers import health, tableros, tareas
+from .routers import auth, health, tableros, tareas
 
 app = FastAPI(
     title="API Tablero → Tarea",
-    version="0.1.0",
+    version="0.2.0",
     summary="Proyecto Integrador · Desarrollo de Aplicaciones Web (DAB-2201)",
     description=(
         "API con dos entidades relacionadas (Tablero 1 → N Tarea) y un usuario. "
-        "Permite registrar tableros, crear tareas dentro de ellos, consultar, "
-        "filtrar por estado y eliminar.  \n"
-        "En el Hito 1 los datos viven en memoria y se usa un usuario fijo; "
-        "la autenticación con JWT llega en el Hito 2 y la persistencia en el Hito 3."
+        "Permite registrar usuarios, iniciar sesión con JWT, registrar tableros, "
+        "crear tareas dentro de ellos, consultar, filtrar por estado y eliminar.  \n"
+        "**Hito 2:** capas router → servicio → repositorio, contraseñas con bcrypt, "
+        "tokens JWT firmados y roles `user`/`admin` (RBAC)."
     ),
     openapi_tags=[
         {"name": "Salud", "description": "Estado del servicio."},
+        {"name": "Autenticación", "description": "Registro de usuarios y login con JWT."},
         {"name": "Tableros", "description": "CRUD de la entidad principal."},
         {"name": "Tareas", "description": "Entidad secundaria (hijos de un tablero)."},
     ],
 )
 
 app.include_router(health.router)
+app.include_router(auth.router)
 app.include_router(tableros.router)
 app.include_router(tareas.router)
 

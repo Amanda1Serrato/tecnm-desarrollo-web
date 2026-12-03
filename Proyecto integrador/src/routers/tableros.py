@@ -1,25 +1,35 @@
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 
-from ..almacen.memoria import USUARIO_DEMO, almacen
+from ..core.deps import (
+    get_tablero_servicio,
+    get_tarea_servicio,
+    get_usuario_actual,
+)
 from ..schemas.comunes import EstadoTarea
 from ..schemas.tablero import TableroCrear, TableroOut
 from ..schemas.tarea import TareaCrear, TareaOut
+from ..schemas.usuario import UsuarioOut
+from ..services import TableroServicio, TareaServicio
 
 router = APIRouter(prefix="/api/tableros", tags=["Tableros"])
 
 
 @router.get("", response_model=list[TableroOut], summary="Lista los tableros del usuario")
-def listar_tableros() -> list[TableroOut]:
-    """Devuelve solo los tableros del usuario actual.
-
-    En el Hito 1 se usa un usuario fijo; desde el Hito 2 se usa el token JWT.
-    """
-    return almacen.listar_tableros(USUARIO_DEMO["id"])
+def listar_tableros(
+    usuario: UsuarioOut = Depends(get_usuario_actual),
+    servicio: TableroServicio = Depends(get_tablero_servicio),
+) -> list[TableroOut]:
+    """Devuelve los tableros del usuario; un `admin` ve todos."""
+    return servicio.listar(usuario)
 
 
 @router.post("", response_model=TableroOut, status_code=201, summary="Crea un tablero")
-def crear_tablero(datos: TableroCrear) -> TableroOut:
-    return almacen.crear_tablero(USUARIO_DEMO["id"], datos)
+def crear_tablero(
+    datos: TableroCrear,
+    usuario: UsuarioOut = Depends(get_usuario_actual),
+    servicio: TableroServicio = Depends(get_tablero_servicio),
+) -> TableroOut:
+    return servicio.crear(usuario, datos)
 
 
 @router.get(
@@ -32,10 +42,11 @@ def listar_tareas(
     estado: EstadoTarea | None = Query(
         default=None, description="Filtro opcional: pendiente | en_progreso | hecha"
     ),
+    usuario: UsuarioOut = Depends(get_usuario_actual),
+    servicio: TareaServicio = Depends(get_tarea_servicio),
 ) -> list[TareaOut]:
-    """Lista las tareas de un tablero, con filtro opcional por estado."""
-    almacen.obtener_tablero(tablero_id)
-    return almacen.listar_tareas(tablero_id, estado)
+    """Lista las tareas de un tablero visible, con filtro opcional por estado."""
+    return servicio.listar_tareas(tablero_id, usuario, estado)
 
 
 @router.post(
@@ -44,5 +55,10 @@ def listar_tareas(
     status_code=201,
     summary="Crea una tarea dentro de un tablero",
 )
-def crear_tarea(tablero_id: int, datos: TareaCrear) -> TareaOut:
-    return almacen.crear_tarea(tablero_id, datos)
+def crear_tarea(
+    tablero_id: int,
+    datos: TareaCrear,
+    usuario: UsuarioOut = Depends(get_usuario_actual),
+    servicio: TareaServicio = Depends(get_tarea_servicio),
+) -> TareaOut:
+    return servicio.crear(tablero_id, usuario, datos)

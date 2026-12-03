@@ -22,14 +22,14 @@
 
 ## Hito 2 · Capas y seguridad
 
-**Fecha:** [DD/MM/AAAA]  
+**Fecha:** 03/12/2026  
 **Tag:** `v0.2-hito2`
 
-- **Qué construí:** [resumen]
-- **Decisión de diseño:** [por ejemplo, inyectar el repositorio con Depends]
-- **Alternativa descartada:** [ ]
-- **Trade-off aceptado:** [ ]
-- **Qué falta para el Hito 3:** [ ]
+- **Qué construí:** separación en capas `router → servicio → repositorio` con inyección de dependencias (`Depends`), registro de usuarios con contraseña hasheada en **bcrypt**, login que devuelve un **JWT** firmado con expiración, roles `user`/`admin` (RBAC: el admin ve todos los tableros y puede borrar tareas de otros), rutas protegidas con 401 y borrado ajeno con 403. Diez pruebas nuevas en `tests/test_hito2.py` (18 en total).
+- **Decisión de diseño:** los repositorios devuelven DTOs (`TableroOut`, `TareaOut`) y un registro interno `UsuarioInterno` que es el único que lleva `password_hash`; así el hash nunca llega a un router ni a una respuesta. El token se valida en `core/deps.py` (`get_usuario_actual`), que es la única puerta de entrada a las rutas protegidas.
+- **Alternativa descartada:** usar `OAuth2PasswordRequestForm` (form-urlencoded) en `/api/token`; se descartó porque la SPA del Hito 4 enviará JSON con `fetch` y el contrato quedó en la propuesta como JSON.
+- **Trade-off aceptado:** en el Hito 2 los datos siguen en memoria (la persistencia es del Hito 3), así que un reinicio del servidor borra todo. A cambio, el contrato y la seguridad quedaron probados antes de tocar la base de datos.
+- **Qué falta para el Hito 3:** SQLAlchemy + SQLite, migración Alembic, transacción con rollback en el registro (usuario + tablero de bienvenida), CORS con lista blanca, script `seed` y las doce pruebas de OWASP.
 
 ---
 
@@ -64,6 +64,6 @@
 | Hito | Consulta | Qué acepté | Qué corregí |
 | :--- | :--- | :--- | :--- |
 | 1 | Estructura del contrato (DTOs de entrada/salida, códigos de error) y redacción de las 8 pruebas del Hito 1. | Separar `TableroCrear`/`TableroOut`, usar `ErrorNegocio` para 404 y limpiar el almacén entre pruebas. | El filtro `?estado=` se pasó como `Enum` de Pydantic para que un valor fuera de catálogo diera 422 en lugar de ignorarse; los nombres de las pruebas se numeraron para dejar constancia del orden. |
-| 2 | [ ] | [ ] | [ ] |
+| 2 | Registro/login con JWT, capas router→servicio→repositorio, RBAC y suite de 10 pruebas. | Inyectar repositorios y servicios con `Depends`; `UsuarioInterno` como único portador del hash. | El aviso de PyJWT por clave HMAC corta (<32 bytes): se amplió el `SECRET_KEY` por defecto y el de `.env.example`. El login se dejó en JSON (no form) para que la SPA use `fetch` sin complicaciones. |
 | 3 | [ ] | [ ] | [ ] |
 | 4 | [ ] | [ ] | [ ] |
