@@ -1,89 +1,63 @@
-# Acuerdo de equipo
+﻿# Acuerdo de equipo (borrador para revisiÃ³n y firma)
 
-**Proyecto:** [Nombre del proyecto]  
-**Curso:** Desarrollo de Aplicaciones Web (DAB-2201)  
-**Dominio:** [Tablero → Tarea | Espacio → Reserva | Categoría → Gasto]  
-**Repositorio:** [enlace]  
-**Fecha:** [DD/MM/AAAA]
+**Proyecto:** Pantera: Tableros y Tareas
 
-> Este acuerdo se firma antes del Hito 1 y se conserva en `docs/equipo.md`.
+**Curso:** Desarrollo de Aplicaciones Web (DAB-2201)
 
----
+**Dominio:** Tablero â†’ Tarea
 
-## 1. Integrantes y roles
+**Repositorio:** <https://github.com/Amanda1Serrato/tecnm-desarrollo-web>
+**Fecha de preparaciÃ³n:** 03/12/2026
 
-| Integrante | Rol principal | Rol secundario | Correo / Teams |
-| :--- | :--- | :--- | :--- |
-| [Nombre 1] | Backend y datos | Pruebas / documentación | [ ] |
-| [Nombre 2] | Frontend y calidad | Backend / integración | [ ] |
+> La guÃ­a del curso indica que los equipos son de dos; permite tres integrantes si el docente lo autoriza. El equipo confirma esa autorizaciÃ³n antes de firmar y entregar este documento.
 
-**Regla:** ambos deben poder explicar todo el proyecto. El rol secundario existe para evitar dependencias de una sola persona.
+## 1. Integrantes y propuesta de roles
 
-## 2. Comunicación
+| Integrante | Rol principal propuesto | Rol secundario propuesto |
+| :--- | :--- | :--- |
+| Amanda Ideth Serrato Carmano | API y seguridad | DocumentaciÃ³n y revisiÃ³n |
+| Orlando Tec Ciau | Persistencia y migraciones | Pruebas e integraciÃ³n |
+| Eunice Esmeralda Uitzil Tuz | Interfaz futura y calidad | API y documentaciÃ³n |
 
-- **Canal principal:** [Teams / WhatsApp / Discord]
-- **Tiempo de respuesta esperado:** [por ejemplo, menos de 24 horas en días hábiles]
-- **Reuniones:** [día y hora, duración]
-- **Registro de acuerdos:** [dónde se anotan: canal, issues, `docs/decisiones.md`]
+Los roles son una propuesta de reparto; cada integrante debe poder explicar el proyecto completo y acordar la asignaciÃ³n antes de firmar.
+
+## 2. ComunicaciÃ³n
+
+- **Canal principal:** por acordar por el equipo.
+- **Frecuencia y tiempos de respuesta:** por acordar.
+- **Registro de acuerdos:** issues/commits del repositorio y `docs/decisiones.md`.
 
 ## 3. Trabajo en Git
 
-- **Rama principal:** `main` (siempre ejecutable).
-- **Ramas de trabajo:** `feat/[nombre]`, `fix/[nombre]`.
-- **Commits:** mensajes claros, en imperativo y con alcance. Ejemplo: `feat: agrega endpoint de tareas`.
-- **Revisión:** ningún cambio se integra a `main` sin que el otro integrante lo haya probado.
-- **Tags:** `v0.1-hito1`, `v0.2-hito2`, `v0.3-hito3`, `v1.0-final`.
-- **Prohibido:** subir `.env`, contraseñas, bases de datos locales o archivos de más de 10 MB.
+- Rama principal: `main`.
+- Ramas de trabajo sugeridas: `feat/[tema]` y `fix/[tema]`.
+- Revisar cada cambio y confirmar que las pruebas pasan antes de integrarlo.
+- Tags publicados: `v0.1-hito1`, `v0.2-hito2` y `v0.3-hito3` (identifican snapshots acumulativos separados, reconstruidos por Codex). Tag futuro: `v1.0-final`.
+- No subir `.env`, claves, bases SQLite locales ni datos personales.
 
-## 4. Definición de “terminado”
+## 4. DefiniciÃ³n de terminado
 
-Un cambio está terminado cuando:
+Un cambio se considera listo cuando estÃ¡ ejecutable, las pruebas correspondientes pasan, README y OpenAPI coinciden con la API y el equipo revisÃ³ el cambio. Cada integrante debe conservar evidencia de su propia participaciÃ³n y commits por hito.
 
-- [ ] Funciona en local y las pruebas pasan.
-- [ ] El contrato HTTP coincide con el README/OpenAPI.
-- [ ] No hay secretos ni datos personales en el repositorio.
-- [ ] El otro integrante lo revisó.
-- [ ] El commit está en GitHub.
+## 5. Reparto por hito
 
-## 5. Reparto de trabajo por hito
+| Hito | Responsable principal propuesto | RevisiÃ³n/apoyo |
+| :--- | :--- | :--- |
+| 1. Contrato y mock | Amanda | Orlando y Eunice |
+| 2. AutenticaciÃ³n y capas | Amanda y Eunice | Orlando |
+| 3. Persistencia y OWASP | Orlando | Amanda y Eunice |
+| 4. SPA y demo | Eunice | Equipo completo |
 
-| Hito | Responsable A | Responsable B | Apoyo mutuo |
-| :--- | :--- | :--- | :--- |
-| 1. Mock API | [ ] | [ ] | [ ] |
-| 2. Auth y capas | [ ] | [ ] | [ ] |
-| 3. Persistencia y OWASP | [ ] | [ ] | [ ] |
-| 4. SPA y demo | [ ] | [ ] | [ ] |
+## 6. AceptaciÃ³n
 
-Cada persona debe tener al menos **un commit significativo por hito**, aunque el reparto no sea 50/50.
+- [ ] El docente autorizÃ³ la participaciÃ³n de tres integrantes.
+- [ ] Los integrantes revisaron el reparto y los acuerdos de comunicaciÃ³n.
+- [ ] Los integrantes leyeron la guÃ­a y aceptan el alcance y la polÃ­tica de autorÃ­a.
+- [ ] Los integrantes acuerdan mantener evidencia individual de sus aportes.
 
-## 6. Conflictos
+**Firmas:**
 
-1. Hablar directamente y documentar el acuerdo en el canal.
-2. Si no se resuelve en 48 horas, avisar al docente antes del checkpoint.
-3. El docente puede pedir una reunión, ajustar roles o aplicar un factor individual.
-4. El abandono de un integrante no debe impedir que el otro termine el proyecto.
+- Amanda Ideth Serrato Carmano: ____________________
+- Orlando Tec Ciau: ____________________
+- Eunice Esmeralda Uitzil Tuz: ____________________
 
-## 7. Evaluación de pares
-
-Se completa en el Hito 2 y en el Hito 4. Escala de 1 a 5:
-
-| Criterio | [Nombre 1] | [Nombre 2] |
-| :--- | :---: | :---: |
-| Cumplió sus tareas a tiempo | [ ] | [ ] |
-| Comunicación y disponibilidad | [ ] | [ ] |
-| Calidad del trabajo | [ ] | [ ] |
-| Comprensión del proyecto completo | [ ] | [ ] |
-| Apoyo al compañero | [ ] | [ ] |
-
-**Comentario confidencial:** [opcional]
-
-La evaluación de pares es insumo para el factor individual; no se publica.
-
-## 8. Compromisos
-
-- [ ] Leímos la guía oficial y aceptamos el alcance.
-- [ ] Conocemos las fechas de los hitos y checkpoints.
-- [ ] Aceptamos la política de IA y autoría.
-- [ ] Aceptamos el proceso de conflictos y la evaluación individual.
-
-**Firmas:** [Nombre 1] · [Nombre 2]
