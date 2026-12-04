@@ -111,7 +111,7 @@ async def crear_libro(libro: Libro):
 ## 4. Fase 3: El Auditor (Resultados del Test Harness HTTP)
 *Pruebas ejecutadas:* cuatro casos HTTP del verificador de sesion 08, con salida guardada en `auditorias/sesion08_laboratorio.ipynb`.
 
-* [x] Respuestas semÃ¡nticas correctas (`200 OK`, `201 Created`, `400 Bad Request`, `422 Unprocessable`).
+* [x] Respuestas semÃ¡nticas correctas (`200 OK`, `201 Created`, `404 Not Found`, `422 Unprocessable`).
 * [x] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
 * [x] Encabezados `Content-Type: application/json` correctamente configurados.
 
