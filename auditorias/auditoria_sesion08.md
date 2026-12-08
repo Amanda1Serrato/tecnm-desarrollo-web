@@ -1,40 +1,40 @@
-# Bitácora de Requerimientos y Auditoría IA — Sesión 08
+﻿# BitÃ¡cora de Requerimientos y AuditorÃ­a IA â€” SesiÃ³n 08
 **Materia:** Desarrollo de Aplicaciones Web (DAB-2201)  
-**Tema:** Respuestas Semánticas y Excepciones HTTP Personalizadas  
-**Docente Titular:** MCC. Iván Márquez Larios (`ijmarquezl`)  
+**Tema:** Respuestas SemÃ¡nticas y Excepciones HTTP Personalizadas  
+**Docente Titular:** MCC. IvÃ¡n MÃ¡rquez Larios (`ijmarquezl`)  
 **Estudiante:** [Amanda Ideth Serrato Carmona]  
-**Matrícula:** [23531056]  
+**MatrÃ­cula:** [23531056]  
 **Track:** [ Python/FastAPI | PHP 8+ ]  
 
 ---
 
 ## 1. Fase 1: El Artesano (Dificultad Manual)
 *Reto:* Lanzamiento manual de excepciones estructuradas  
-*Describe qué dificultad encontraste al procesar la petición HTTP o validar campos a mano:*
-> La dificultad fue identificar los errores y asignarles el código HTTP correcto. También era complicado validar los datos manualmente y mostrar mensajes claros sin revelar información interna del sistema.
+*Describe quÃ© dificultad encontraste al procesar la peticiÃ³n HTTP o validar campos a mano:*
+> La dificultad fue identificar los errores y asignarles el cÃ³digo HTTP correcto. TambiÃ©n era complicado validar los datos manualmente y mostrar mensajes claros sin revelar informaciÃ³n interna del sistema.
 
 ---
 
-## 2. Fase 2: El Científico (Ingeniería de Requerimientos C-R-E-O)
+## 2. Fase 2: El CientÃ­fico (IngenierÃ­a de Requerimientos C-R-E-O)
 
-### 2.1 Matriz de Especificación Formal (Contrato OpenAPI / DTO)
-| Elemento C-R-E-O | Definición Técnica |
+### 2.1 Matriz de EspecificaciÃ³n Formal (Contrato OpenAPI / DTO)
+| Elemento C-R-E-O | DefiniciÃ³n TÃ©cnica |
 | :--- | :--- |
 | **Contexto (C)** | Python 3.10 o superior, FastAPI y Pydantic para crear una API.|
 | **Rol (R)** | Actuar como desarrollador especializado en manejo de errores HTTP. |
-| **Especificación (E)** | Crear una excepción para libros inexistentes y validar los datos enviados. Utilizar códigos 404 y 422 con mensajes personalizados. |
-| **Output (O)** | Código completo en app.py, con respuestas JSON uniformes y sin mostrar errores internos. |
+| **EspecificaciÃ³n (E)** | Crear una excepciÃ³n para libros inexistentes y validar los datos enviados. Utilizar cÃ³digos 404 y 422 con mensajes personalizados. |
+| **Output (O)** | CÃ³digo completo en app.py, con respuestas JSON uniformes y sin mostrar errores internos. |
 
 ### 2.2 Prompt Estructurado
 ```text
 [Desarrolla una API utilizando Python, FastAPI y Pydantic.
-Crea una excepción personalizada llamada LibroNoEncontrado
+Crea una excepciÃ³n personalizada llamada LibroNoEncontrado
 para cuando se consulte un libro que no existe.]
 ```
 
 ---
 
-## 3. Código Devuelto por el Modelo
+## 3. CÃ³digo Devuelto por el Modelo
 ```python
 %%writefile app.py
 from fastapi import FastAPI, HTTPException, Request
@@ -54,7 +54,7 @@ class Libro(BaseModel):
     titulo: str = Field(min_length=1)
     anio: int
 
-# Excepción personalizada
+# ExcepciÃ³n personalizada
 class LibroNoEncontrado(Exception):
     def __init__(self, libro_id):
         self.libro_id = libro_id
@@ -72,7 +72,7 @@ async def libro_no_encontrado(request: Request, exc: LibroNoEncontrado):
         }
     )
 
-# Manejador para errores de validación
+# Manejador para errores de validaciÃ³n
 @app.exception_handler(RequestValidationError)
 async def error_validacion(request: Request, exc: RequestValidationError):
     return JSONResponse(
@@ -109,15 +109,30 @@ async def crear_libro(libro: Libro):
 ---
 
 ## 4. Fase 3: El Auditor (Resultados del Test Harness HTTP)
-*Pruebas ejecutadas:* Pruebas de captura de errores sin crashing (HTTP 500)
+*Pruebas ejecutadas:* cuatro casos HTTP del verificador de sesion 08, con salida guardada en `auditorias/sesion08_laboratorio.ipynb`.
 
-* [x] Respuestas semánticas correctas (`200 OK`, `201 Created`, `400 Bad Request`, `422 Unprocessable`).
+* [x] Respuestas semÃ¡nticas correctas (`200 OK`, `201 Created`, `404 Not Found`, `422 Unprocessable`).
 * [x] No existen respuestas HTTP `500 Internal Server Error` no capturadas.
 * [x] Encabezados `Content-Type: application/json` correctamente configurados.
 
-### Reporte Crítico
-*¿Qué código de estado HTTP o falla de seguridad omitió la IA y cómo lo corregiste?*
-> La IA debía cuidar que los errores no mostraran información interna del sistema. Lo corregí utilizando manejadores personalizados para los errores 404 y 422, mostrando mensajes claros y evitando revelar detalles del código.
+### Reporte CrÃ­tico
+*Â¿QuÃ© cÃ³digo de estado HTTP o falla de seguridad omitiÃ³ la IA y cÃ³mo lo corregiste?*
+> La IA debÃ­a cuidar que los errores no mostraran informaciÃ³n interna del sistema. Lo corregÃ­ utilizando manejadores personalizados para los errores 404 y 422, mostrando mensajes claros y evitando revelar detalles del cÃ³digo.
 
 ---
 **Firma digital:** [Amanda1serrato]
+
+## 5. Salida del verificador HTTP
+
+Copiada de la celda 8 de `auditorias/sesion08_laboratorio.ipynb`; se quitaron unicamente los codigos de color ANSI para hacer legible la bitacora.
+
+```text
+VERIFICACION DEL RESULTADO - 4 casos - app.py
+01. Un libro existente responde 200: correcto
+02. Un libro inexistente responde 404 con sobre de error: correcto
+03. Los datos invalidos responden 422 con sobre de error: correcto
+04. Un libro valido sigue respondiendo 201: correcto
+RESULTADO: 4/4 casos correctos. Resultado logrado.
+```
+
+**Evidencia:** `auditorias/sesion08_laboratorio.ipynb`, celda 8. La firma digital sigue correspondiendo a Amanda.
