@@ -1,100 +1,129 @@
 # Propuesta del Proyecto Integrador
 
-**Proyecto:** Pantera: Tableros y Tareas
+**Curso:** Desarrollo de Aplicaciones Web (DAB-2201)  
+**Equipo:** Amanda Serrato y [Nombre 2]  
+**Dominio elegido:** Tablero → Tarea  
+**Repositorio:** https://github.com/Amanda1Serrato/tecnm-desarrollo-web  
+**Fecha:** 03/12/2026
 
-**Curso:** Desarrollo de Aplicaciones Web (DAB-2201)
+> Entrega: **sesión 4**, antes de la clase. Extensión máxima: 2 páginas.
 
-**Equipo:** Amanda Ideth Serrato Carmano, Orlando Tec Ciau y Eunice Esmeralda Uitzil Tuz
-
-**Dominio elegido:** Tablero → Tarea
-
-**Repositorio:** <https://github.com/Amanda1Serrato/tecnm-desarrollo-web>
-**Fecha de preparación:** 03/12/2026
+---
 
 ## 1. Problema y usuario
 
-El proyecto permite que una persona organice sus pendientes por proyecto y consulte su avance. Un tablero agrupa tareas; cada tarea tiene estado y prioridad. La API protege los datos por cuenta y ofrece a un administrador una vista general para soporte y demostración.
+Las personas con varias asignaturas y compromisos anotan sus pendientes en listas dispersas (notas del teléfono, chats o papel) y no tienen una vista rápida de qué está pendiente, en curso o terminado, ni qué es urgente. **Tablero → Tarea** es una aplicación web donde cada usuario crea sus propios tableros (por curso, por trabajo o de vida personal) y dentro de ellos registra tareas con estado, prioridad y fecha límite. La resuelve para estudiantes y cualquier persona que necesite organizar pendientes sin depender de datos externos ni de integraciones.
 
 ## 2. Entidades
 
-### Tablero (entidad principal)
+### Entidad principal: Tablero
 
 | Campo | Tipo | Obligatorio | Regla |
 | :--- | :--- | :---: | :--- |
-| id | entero | Sí | Generado por la base de datos |
-| nombre | texto | Sí | Entre 1 y 100 caracteres, sin espacios en blanco extremos |
-| usuario_id | entero | Sí | Dueño; llave foránea a usuarios |
-| total_tareas | entero | Sí | No negativo; aumenta al crear tarea y disminuye al eliminar |
+| id | entero | sí | generado por el servidor |
+| nombre | texto | sí | 1–80 caracteres, no puede quedar vacío |
+| descripcion | texto | no | máximo 500 caracteres |
+| usuario_id | entero | sí | dueño del registro |
 
-### Tarea (entidad secundaria)
+### Entidad secundaria: Tarea
 
 | Campo | Tipo | Obligatorio | Regla |
 | :--- | :--- | :---: | :--- |
-| id | entero | Sí | Generado por la base de datos |
-| tablero_id | entero | Sí | Llave foránea al tablero |
-| titulo | texto | Sí | Entre 1 y 120 caracteres |
-| estado | texto | Sí | `pendiente`, `en_progreso` o `hecha` |
-| prioridad | texto | Sí | `baja`, `media` o `alta` |
+| id | entero | sí | generado por el servidor |
+| tablero_id | entero | sí | llave foránea a tableros |
+| titulo | texto | sí | 1–120 caracteres, no puede quedar vacío |
+| estado | texto | no | `pendiente` \| `en_progreso` \| `hecha` (default `pendiente`) |
+| prioridad | texto | no | `baja` \| `media` \| `alta` (default `media`) |
+| fecha_limite | fecha | no | formato `AAAA-MM-DD` |
 
 ### Usuario
 
 | Campo | Tipo | Regla |
 | :--- | :--- | :--- |
-| id | entero | Generado por la base de datos |
-| usuario | texto | Único, normalizado a minúsculas, de 3 a 30 caracteres |
-| password_hash | texto | bcrypt; nunca se devuelve por HTTP |
+| id | entero | generado por el servidor |
+| usuario | texto | único, 3–30 caracteres |
+| password_hash | texto | nunca se devuelve |
 | rol | texto | `user` o `admin` |
 
-**Relación:** un tablero tiene muchas tareas (1:N). El dueño o un admin puede consultar el tablero y sus tareas.
+**Relación:** Tablero 1 → N Tarea.
 
 ## 3. Endpoints
 
+Máximo 10. Marca con `*` los que existen desde el Hito 1.
+
 | # | Método | Ruta | Qué hace | Auth | Hito |
 | :---: | :--- | :--- | :--- | :---: | :---: |
-| 1 | POST | `/api/registro` | Crea usuario `user` | No | 2 |
+| 1 | POST | `/api/registro` | Crea usuario | No | 2 |
 | 2 | POST | `/api/token` | Login y JWT | No | 2 |
-| 3 | GET | `/api/tableros` | Lista los propios; admin ve todos | Sí | 1* |
-| 4 | POST | `/api/tableros` | Crea tablero | Sí | 1* |
-| 5 | GET | `/api/tableros/{id}/tareas` | Lista tareas | Sí | 1* |
-| 6 | POST | `/api/tableros/{id}/tareas` | Crea tarea y actualiza contador | Sí | 1* |
-| 7 | GET | `/api/tareas/{id}` | Consulta tarea | Sí | 1* |
-| 8 | DELETE | `/api/tareas/{id}` | Elimina tarea | Sí | 1* |
+| 3 | GET | `/api/tableros` | Lista los míos; admin ve todos | Sí | 1* |
+| 4 | POST | `/api/tableros` | Crea un tablero | Sí | 1* |
+| 5 | GET | `/api/tableros/{id}/tareas` | Lista tareas (`?estado=`) | Sí | 1* |
+| 6 | POST | `/api/tableros/{id}/tareas` | Crea una tarea | Sí | 1* |
+| 7 | GET | `/api/tareas/{id}` | Consulta una tarea | Sí | 1* |
+| 8 | DELETE | `/api/tareas/{id}` | Elimina (dueño o admin) | Sí | 1* |
 | 9 | GET | `/health` | Estado del servicio | No | 1* |
-| 10 | GET | `/api/tableros/buscar?texto=` | Busca por nombre, consulta parametrizada | Sí | 3 |
+| 10 | GET | `/api/tableros/buscar?texto=` | Busca tableros por nombre (SQL parametrizado) | Sí | 3 |
+
+> En el Hito 1 se usa un usuario fijo; la autenticación real llega en el Hito 2.
+> **Cambio documentado (Hito 3):** el punto 10 era `GET /api/tableros/{id}/resumen`; se sustituyó por el endpoint de **búsqueda** porque la guía del Hito 3 exige demostrar consultas parametrizadas contra SQL Injection y el máximo del curso es de 10 endpoints. Se mantiene en 10.
 
 ## 4. Reglas de negocio
 
-1. Cada usuario ve únicamente sus tableros; admin puede ver todos.
-2. Solo el dueño o admin puede leer o eliminar tareas de un tablero.
-3. Una tarea siempre pertenece a un tablero existente.
-4. El estado y prioridad solo aceptan los valores enumerados.
-5. Crear o eliminar una tarea actualiza el contador del tablero en la misma transacción.
-6. La búsqueda usa parámetros SQL y nunca concatena el texto como una instrucción.
+1. `estado` solo puede ser `pendiente`, `en_progreso` o `hecha`; `prioridad` solo `baja`, `media` o `alta`. Un valor fuera del catálogo responde **422**.
+2. Solo el dueño ve sus tableros y tareas; un usuario con rol `admin` ve los de todos.
+3. Solo el dueño o un `admin` pueden eliminar una tarea; cualquier otro usuario recibe **403**.
+4. Filtro por estado: `GET /api/tableros/{id}/tareas?estado=pendiente`.
+5. Búsqueda (`/buscar`, Hito 3): `GET /api/tableros/buscar?texto=...` devuelve los tableros cuyo nombre contiene el texto, con consulta SQL **parametrizada** (un payload como `' OR '1'='1` devuelve 200 con lista vacía, nunca toda la tabla). Un usuario solo busca entre sus tableros; un `admin` busca en todos.
 
-## 5. Casos del contrato Hito 1
+## 5. Casos de prueba del Hito 1
 
-Los ocho casos HTTP están en `tests/test_hito1.py`: crear tablero válido e inválido, listar, crear tarea válida, rechazar un tablero inexistente, listar tareas, eliminar y verificar 404, y comprobar 405 para un método no permitido.
+| # | Caso | Entrada | Resultado esperado |
+| :---: | :--- | :--- | :--- |
+| 1 | Crear tablero válido | `{"nombre": "Proyecto integrador"}` | 201 |
+| 2 | Crear tablero inválido | `{"nombre": "   "}` | 422 |
+| 3 | Listar tableros | — | 200 y lista con lo creado |
+| 4 | Crear tarea válida | `{"titulo": "Comprar material"}` | 201 con estado `pendiente` |
+| 5 | Tarea en tablero inexistente | `tablero_id = 999` | 404 |
+| 6 | Eliminar tarea | id de una tarea creada | 204 sin cuerpo |
+| 7 | Obtener tarea eliminada | mismo id | 404 |
+| 8 | Método no permitido | `DELETE /api/tableros` | 405 |
 
 ## 6. Riesgos y mitigación
 
 | Riesgo | Probabilidad | Impacto | Mitigación |
 | :--- | :---: | :---: | :--- |
-| Exposición de datos de otro usuario | Media | Alto | Filtrar por dueño en el servicio y probar acceso ajeno |
-| Cambios parciales al crear una tarea | Media | Alto | Una sesión por solicitud, flush y rollback; prueba de fallo simulado |
-| Secreto JWT subido al repositorio | Media | Alto | `.env` ignorado, `.env.example` sin secreto real y revisión antes de publicar |
-| CORS demasiado abierto | Media | Medio | Orígenes explícitos configurados en `CORS_ORIGINS` |
+| Trabajar todo en el último día | alta | alto | Un commit y un tag por hito; checkpoints en las sesiones 15, 25 y 35. |
+| Conflictos de integración en Git | media | medio | `main` siempre ejecutable; nada se integra sin que el otro lo pruebe. |
+| Alcance que crece sin autorización | media | alto | Regla de oro de la guía: sin aprobación escrita no entra nada nuevo. |
 
 ## 7. Plan por hito
 
-| Hito | Qué tendremos listo | Responsable sugerido |
+| Hito | Qué tendremos listo | Responsable principal |
 | :--- | :--- | :--- |
-| 1 | Contrato, validación, errores, documentación y 8 pruebas | Amanda y Orlando |
-| 2 | Capas, JWT, roles, permisos y 10 pruebas | Amanda y Eunice |
-| 3 | SQLite, migración, seed, transacción, OWASP y 12 pruebas | Orlando y Eunice |
-| 4 | SPA, Docker y demostración (pendiente) | Equipo completo |
+| 1 | Mock API en memoria, OpenAPI, validación y 8 pruebas | Amanda Serrato (backend) |
+| 2 | Capas router/servicio/repositorio, registro/login, JWT y RBAC | Amanda Serrato (backend) |
+| 3 | SQLite + SQLAlchemy + Alembic, transacciones, CORS y 12 pruebas | [Nombre 2] (calidad) |
+| 4 | SPA de una página, Dockerfile, variables de entorno y demo | [Nombre 2] (frontend) |
 
-La distribución es una propuesta para acordar entre integrantes, no evidencia de tareas ya aceptadas.
+## 8. Roles y compromiso
 
-## 8. Equipo y alcance
+| Integrante | Rol principal | Horas estimadas por semana | Commits por hito |
+| :--- | :--- | :---: | :---: |
+| Amanda Serrato | Backend y datos | 4 | ≥ 1 |
+| [Nombre 2] | Frontend y calidad | 4 | ≥ 1 |
 
-La guía recomienda equipos de dos; para tres integrantes solicita autorización del docente. Confirmen esa autorización antes de entregar. Se limita el producto a las dos entidades de negocio y la cuenta de usuario; no incluye pagos, chat, servicios externos, aplicaciones móviles ni framework frontend.
+- [x] Ambos leyeron la guía oficial.
+- [x] Ambos aceptan el alcance y las reglas.
+- [x] Ambos se comprometen a tener al menos un commit por hito.
+
+## 9. Declaración de alcance
+
+Confirmamos que el proyecto:
+
+- [x] Usa **2 entidades de negocio + usuario**.
+- [x] Tiene **8–10 endpoints**.
+- [x] No incluye pagos, chat, tiempo real, IA, apps móviles ni APIs externas.
+- [x] Usa el stack permitido.
+- [x] No copia el dominio ni el código de los laboratorios.
+
+**Firmas:** Amanda Serrato · [Nombre 2]

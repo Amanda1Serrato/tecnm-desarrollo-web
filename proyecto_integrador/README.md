@@ -1,174 +1,213 @@
-﻿# Pantera: Tableros y Tareas
+# Proyecto Integrador · Tablero → Tarea
 
-API REST para que estudiantes organicen proyectos y dividan su trabajo en tareas. Cada tablero pertenece a una cuenta; solo su dueÃ±a o un administrador puede consultarlo. El sistema valida las entradas, protege las contraseÃ±as, conserva los cambios en SQLite y permite buscar tableros sin ejecutar como SQL el texto recibido.
+**Curso:** Desarrollo de Aplicaciones Web (DAB-2201)  
+**Equipo:** Amanda Serrato y [Nombre 2]  
+**Dominio elegido:** Tablero → Tarea  
+**Repositorio:** https://github.com/Amanda1Serrato/tecnm-desarrollo-web  
+**Docente:** MCC. Iván Márquez Larios (`ijmarquezl`)
 
-**Curso:** Desarrollo de Aplicaciones Web (DAB-2201) Â· TecnolÃ³gico Nacional de MÃ©xico, Campus CancÃºn
+> Guía oficial del proyecto: [`GUIA.md`](GUIA.md)
 
-**Equipo:** Amanda Ideth Serrato Carmano, Orlando Tec Ciau y Eunice Esmeralda Uitzil Tuz
+---
 
-**Dominio:** Tablero â†’ Tarea
+## 1. ¿Qué resuelve
 
-**Repositorio:** [tecnm-desarrollo-web](https://github.com/Amanda1Serrato/tecnm-desarrollo-web)
-**Stack:** Python 3.12+, FastAPI, Pydantic v2, SQLAlchemy, Alembic, SQLite, pytest y HTML/CSS/JavaScript vanilla.
+Las personas con varias asignaturas y compromisos anotan sus pendientes en listas dispersas (notas, chats, papel) y no ven de un vistazo qué está pendiente, en curso o terminado, ni qué es urgente. **Tablero → Tarea** permite crear tableros personales (por curso, trabajo o vida) y dentro de ellos tareas con estado, prioridad y fecha límite. Está pensada para estudiantes y cualquier persona que quiera organizar pendientes sin depender de datos externos.
 
-> El dominio Tablero â†’ Tarea se eligiÃ³ del catÃ¡logo de la guÃ­a porque permite demostrar la relaciÃ³n 1:N, permisos por dueÃ±o, filtros y persistencia sin depender de servicios externos. La guÃ­a permite equipos de tres cuando el docente lo autoriza; confirmen ese punto antes de entregar.
+## 2. Alcance
 
-## Alcance de los hitos
+- Entidad principal: **Tablero** (`id`, `nombre`, `descripcion`, `usuario_id`)
+- Entidad secundaria: **Tarea** (`id`, `tablero_id`, `titulo`, `estado`, `prioridad`, `fecha_limite`)
+- Usuario: registro, login y rol `user`/`admin`
+- Interfaz: una SPA con login, listas, formularios y eliminar *(Hito 4)*
+- Despliegue: Dockerfile reproducible y variables de entorno documentadas *(Hito 4)*
+- Fuera de alcance: pagos, chat, notificaciones, apps móviles, APIs externas, terceras entidades y frameworks de frontend
 
-- **Hito 1:** contrato REST, dos entidades, validaciÃ³n y sobre uniforme de errores. Se conserva `RepositorioEnMemoria` como implementaciÃ³n del prototipo inicial.
-- **Hito 2:** capas separadas, dependencia `get_repositorio`, registro, hash bcrypt, JWT, roles `user`/`admin` y autorizaciÃ³n por propietario.
-- **Hito 3:** persistencia SQLite, migraciÃ³n Alembic reversible, bÃºsqueda parametrizada, CORS de lista blanca y creaciÃ³n de tareas transaccional con contador del tablero.
+## 3. Stack
 
-El proyecto queda en el estado acumulado del Hito 3. La SPA, el Dockerfile y el flujo E2E corresponden al Hito 4.
+- Backend: Python 3.10+ con FastAPI, Pydantic v2
+- Base de datos: SQLite con SQLAlchemy 2.x *(Hito 3)*; hasta el Hito 2 los datos viven en memoria
+- ORM / migraciones: SQLAlchemy + Alembic *(Hito 3)*
+- Frontend: HTML, CSS y JavaScript vanilla *(Hito 4)*
+- Pruebas: `pytest` + `httpx`
 
-## Requisitos
+## 4. Cómo ejecutarlo
 
-- Python 3.12 o posterior (la guÃ­a requiere Python 3.10+).
-- Git.
-- Windows PowerShell, macOS o Linux.
+### Variables de entorno
 
-No se necesita instalar un servidor de base de datos: SQLite viene con Python. El frontend del Hito 4 todavÃ­a no forma parte de este alcance.
+Copia `.env.example` a `.env` y completa:
 
-## PreparaciÃ³n en Windows PowerShell
+```
+DATABASE_URL=sqlite:///proyecto.db
+SECRET_KEY=cambia-esta-clave
+ENTORNO=dev
+PORT=8000
+```
 
-Desde esta carpeta (`proyecto_integrador`):
+`SECRET_KEY` debe ser un valor aleatorio privado; genéralo con
+`python -c "import secrets; print(secrets.token_urlsafe(48))"`.
+`.env` y `proyecto.db` están en `.gitignore` y nunca se suben (tampoco entran a la imagen Docker).
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
+### Instalación
+
+```
+python -m venv .venv
+source .venv/bin/activate       # En Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-Copy-Item .env.example .env
 ```
 
-Edita `.env` y reemplaza `SECRET_KEY` por un valor aleatorio privado. Puedes generarlo con:
+### Base de datos *(Hito 3)*
 
-```powershell
-python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
-
-Pega el resultado en `SECRET_KEY`. `.env` y `proyecto.db` estÃ¡n excluidos de Git.
-
-## Crear la base de datos y datos de demostraciÃ³n
-
-En `.env`, define una clave solo para el administrador de demostraciÃ³n:
-
-```dotenv
-SEED_ADMIN_USERNAME=admin
-SEED_ADMIN_PASSWORD=elige-una-clave-larga-y-unica
-```
-
-Ejecuta:
-
-```powershell
 alembic upgrade head
-python -m scripts.seed
 ```
 
-El seed es idempotente. Crea el usuario `admin` con la contraseÃ±a indicada y cinco tableros ficticios, cada uno con una tarea. No hay credenciales predeterminadas.
+### Servidor
 
-Para revertir el esquema por completo, despuÃ©s de respaldar cualquier informaciÃ³n que quieras conservar:
-
-```powershell
-alembic downgrade base
 ```
-
-## Ejecutar la API
-
-```powershell
 uvicorn src.main:app --reload --port 8000
 ```
 
-- Swagger/OpenAPI: <http://127.0.0.1:8000/docs>
-- EspecificaciÃ³n JSON: <http://127.0.0.1:8000/openapi.json>
-- Salud: <http://127.0.0.1:8000/health>
+Abre `http://127.0.0.1:8000/docs`.
 
-La base predeterminada es `sqlite:///./proyecto.db`, relativa a esta carpeta. Define `DATABASE_URL` en `.env` para usar otra ubicaciÃ³n o PostgreSQL.
+### Interfaz web (SPA) *(Hito 4)*
 
-## Pruebas
+La misma API sirve la interfaz, así que no hay que levantar nada más:
 
-```powershell
+- SPA: `http://127.0.0.1:8000/`
+- Archivos: [`frontend/index.html`](frontend/index.html), [`frontend/styles.css`](frontend/styles.css) y [`frontend/app.js`](frontend/app.js) — HTML, CSS y JavaScript vanilla con `fetch` (sin React/Vue/Angular ni build tools).
+- La página ofrece login/registro, lista de tableros con búsqueda, creación de tablero, lista de tareas, creación y eliminación con confirmación, y mensajes visibles para los errores **401, 403, 409 y 422**.
+- El JWT se guarda en `sessionStorage` (se borra al cerrar la pestaña), nunca en `localStorage`.
+
+### Contenedor Docker *(Hito 4)*
+
+```
+docker build -t proyecto .
+docker run --rm -p 8000:8000 --env-file .env proyecto
+```
+
+- Imagen base fija `python:3.12-slim`; las dependencias se instalan **antes** de copiar el código.
+- El contenedor corre con el usuario `appuser` (sin privilegios), escucha en `0.0.0.0:8000` y ejecuta `alembic upgrade head` antes de arrancar `uvicorn`.
+- `.dockerignore` excluye `.env`, `.venv`, `*.db`, `docs/` y `tests/`: la imagen no lleva secretos ni datos locales.
+- El puerto se puede cambiar con `PORT` (por ejemplo `-e PORT=8080 -p 8080:8000`).
+- Verificación: `tests/test_hito4.py::test_04_dockerfile_cumple_las_reglas` comprueba estas reglas; el build en sí se ejecuta en una máquina con Docker (Codespaces o local).
+
+### Datos de ejemplo *(Hito 3)*
+
+```
+python scripts/seed.py
+```
+
+Crea el usuario `admin` (contraseña: `admin123`, solo desarrollo) y 5 tableros de ejemplo.
+
+### Pruebas
+
+```
 pytest -q
 ```
 
-La suite incluye ocho casos del contrato inicial, diez de autenticaciÃ³n y autorizaciÃ³n, y doce de persistencia y OWASP. Las pruebas crean una base SQLite temporal aplicando la migraciÃ³n Alembic.
+Son **38 pruebas**: 8 del contrato inicial (Hito 1), 10 de autenticación y autorización (Hito 2), 13 de persistencia y OWASP (Hito 3) y 7 del Hito 4 (SPA, Dockerfile y flujo E2E). Las pruebas crean una base SQLite temporal aplicando la migración de Alembic.
 
-## API
+El flujo E2E completo (registro → login → crear tablero → crear tarea → listar → eliminar → 401 → 403) está en `tests/test_hito4.py::test_06_flujo_e2e_completo`.
 
-Todas las respuestas de error usan `{"error":{"codigo":"...","mensaje":"..."}}`; los errores 422 tambiÃ©n incluyen `detalles`. Salvo registro, login y salud, se requiere `Authorization: Bearer <token>`.
+## 5. Endpoints
 
-| MÃ©todo | Ruta | FunciÃ³n | Acceso |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/registro` | Registrar una cuenta `user` | PÃºblico |
-| `POST` | `/api/token` | Validar credenciales y emitir JWT | PÃºblico |
-| `GET` | `/api/tableros` | Listar los propios; admin ve todos | Autenticado |
-| `POST` | `/api/tableros` | Crear un tablero | Autenticado |
-| `GET` | `/api/tableros/buscar?texto=...` | Buscar por nombre | Autenticado |
-| `GET` | `/api/tableros/{id}/tareas` | Listar tareas del tablero | DueÃ±o o admin |
-| `POST` | `/api/tableros/{id}/tareas` | Crear una tarea y actualizar contador | DueÃ±o o admin |
-| `GET` | `/api/tareas/{id}` | Consultar una tarea | DueÃ±o o admin |
-| `DELETE` | `/api/tareas/{id}` | Eliminar una tarea y bajar contador | DueÃ±o o admin |
-| `GET` | `/health` | Estado del servicio | PÃºblico |
+| Método | Ruta | Qué hace | Auth |
+| --- | --- | --- | --- |
+| POST | `/api/registro` | Crea un usuario | No *(Hito 2)* |
+| POST | `/api/token` | Login y JWT | No *(Hito 2)* |
+| GET | `/api/tableros` | Lista los míos; admin ve todos | Sí |
+| POST | `/api/tableros` | Crea un tablero | Sí |
+| GET | `/api/tableros/buscar?texto=` | Busca tableros por nombre (parametrizado) | Sí |
+| GET | `/api/tableros/{id}/tareas` | Lista las tareas (`?estado=`) | Sí |
+| POST | `/api/tableros/{id}/tareas` | Crea una tarea | Sí |
+| GET | `/api/tareas/{id}` | Consulta una tarea | Sí |
+| DELETE | `/api/tareas/{id}` | Elimina (dueño o admin) | Sí |
+| GET | `/health` | Estado del servicio | No |
 
-### Ejemplo de uso
+> Son **10 endpoints** (el máximo del curso). En el Hito 1 se usa un usuario fijo; desde el Hito 2, la columna **Auth** indica token real.
+> El registro (`POST /api/registro`) crea el usuario y su tablero **"Bienvenida"** en una sola transacción (todo-o-nada).
+> Además, el Hito 4 sirve la interfaz: `GET /` devuelve la SPA y `/static/*` sus archivos (no es parte de la API).
 
-Registra una cuenta:
+## 6. Demo
 
-```powershell
-$registro = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/registro `
-  -ContentType 'application/json' `
-  -Body '{"usuario":"amanda","password":"mi-clave-larga-segura"}'
+- **URL local:** `http://127.0.0.1:8000` (SPA) y `http://127.0.0.1:8000/docs` (OpenAPI)
+- **URL pública (opcional):** [enlace]
+- **Video de respaldo (opcional):** [enlace]
+
+**Reproducir la demo desde cero:**
+
+```
+Copy-Item .env.example .env      # y cambia SECRET_KEY
+pip install -r requirements.txt
+alembic upgrade head
+python scripts/seed.py           # opcional: admin/admin123 y demo/demo1234
+uvicorn src.main:app --port 8000
 ```
 
-Inicia sesiÃ³n y crea un tablero:
+O con Docker (misma versión, en cualquier máquina con el daemon):
 
-```powershell
-$login = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/token `
-  -ContentType 'application/json' `
-  -Body '{"usuario":"amanda","password":"mi-clave-larga-segura"}'
-$headers = @{ Authorization = "Bearer $($login.access_token)" }
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/tableros `
-  -Headers $headers -ContentType 'application/json' -Body '{"nombre":"Proyecto web"}'
+```
+docker build -t proyecto .
+docker run --rm -p 8000:8000 --env-file .env proyecto
 ```
 
-Los usuarios se registran con rol `user`. El rol `admin` solo se asigna mediante la configuraciÃ³n del seed.
+**Guion de 5 minutos:** salud y docs → registro/login en la SPA → crear tablero y listar → crear tarea y eliminarla → provocar un 401 (botón *Simular 401*) y un 403 (botón *Simular 403*) y explicar la diferencia → pruebas E2E, tag `v1.0-final` y cierre.
 
-## Estructura
+**Flujo E2E verificado** (`tests/test_hito4.py::test_06_flujo_e2e_completo` y en vivo con la SPA):
 
-```text
-src/
-  core/          configuraciÃ³n, JWT, sesiÃ³n y dependencias
-  models/        entidades SQLAlchemy
-  repositories/  repositorio SQL y repositorio inicial en memoria
-  routers/       rutas FastAPI
-  schemas/       contratos Pydantic
-  services/      reglas de negocio y permisos
-migrations/      migraciones Alembic
-scripts/seed.py  administrador y cinco ejemplos ficticios
-tests/           30 pruebas organizadas por hito
-docs/            propuesta, acuerdo, decisiones y checkpoints
-```
+| # | Paso | Resultado |
+| :---: | :--- | :--- |
+| 1 | Registro | 201 y usuario creado |
+| 2 | Login | 200 y token |
+| 3 | Crear tablero | 201 |
+| 4 | Crear tarea y listar | 201 y 200 con la tarea |
+| 5 | Eliminar tarea | 204 y lista sin ella (sin recargar) |
+| 6 | Acceso sin token | 401 y regreso al login |
+| 7 | Acceso a recurso ajeno | 403 con mensaje claro |
 
-## Decisiones y estado de entrega
+## 7. Hitos y etiquetas
 
-- Dominio elegido: Tablero â†’ Tarea.
-- DiseÃ±o y trade-offs: [`docs/decisiones.md`](docs/decisiones.md).
-- Propuesta: [`docs/00-propuesta.md`](docs/00-propuesta.md).
-- Equipo: [`docs/equipo.md`](docs/equipo.md).
-- Evidencia de ejecuciÃ³n: [`docs/evidencias/README.md`](docs/evidencias/README.md).
+| Hito | Fecha | Tag | Estado |
+| --- | --- | --- | --- |
+| 1. Contrato y mock | Sesión 10 | `v0.1-hito1` | [x] |
+| 2. Capas y seguridad | Sesión 20 | `v0.2-hito2` | [x] |
+| 3. Persistencia y OWASP | Sesión 30 | `v0.3-hito3` | [x] |
+| 4. Producto | Sesión 40 | `v1.0-final` | [x] |
 
-## Hitos
+## 8. Decisiones y evidencias
 
-| Hito | Resultado implementado | Tag |
-| :--- | :--- | :--- |
-| 1. Contrato y mock | API, validaciÃ³n, errores y pruebas | `v0.1-hito1` (snapshot Hito 1) |
-| 2. Capas y seguridad | JWT, bcrypt, roles y permisos | `v0.2-hito2` (snapshot Hito 2) |
-| 3. Persistencia y OWASP | SQLite, Alembic, transacciÃ³n y controles | `v0.3-hito3` (snapshot Hito 3) |
-| 4. Producto | SPA, Docker y flujo E2E | Fuera de este alcance |
+- Decisiones por hito: [`docs/decisiones.md`](docs/decisiones.md)
+- Propuesta: [`docs/00-propuesta.md`](docs/00-propuesta.md)
+- Checkpoints: [`docs/checkpoint-01.md`](docs/checkpoint-01.md), [`checkpoint-02.md`](docs/checkpoint-02.md), [`checkpoint-03.md`](docs/checkpoint-03.md)
+- Evidencias: [`docs/evidencias/`](docs/evidencias) — `pytest-hito1/2/3/4.txt` (38 pruebas en verde), `demo-viva-hito3.txt` (17/17 verificaciones en vivo) y `demo-viva-hito4.txt` (recorrido completo de la SPA: registro, login, crear, buscar, eliminar y errores 401/403/409/422)
 
+## 9. Equipo
 
+| Integrante | Rol principal | Commits | Contacto |
+| --- | --- | --- | --- |
+| Amanda Serrato | Backend y datos | [ ] | [ ] |
+| [Nombre 2] | Frontend y calidad | [ ] | [ ] |
 
+Acuerdo de equipo: [`docs/equipo.md`](docs/equipo.md).
 
-Los tres tags apuntan a commits acumulativos distintos en orden. Los commits históricos fueron reconstruidos por Codex para separar los estados; los integrantes deben realizar o validar sus propios commits requeridos y completar firmas/autorización docente antes de la entrega formal.
+## 10. IA y autoría
 
-- Revision docente: rama [milestone-snapshots](https://github.com/Amanda1Serrato/tecnm-desarrollo-web/tree/milestone-snapshots). Tags: [v0.1-hito1](https://github.com/Amanda1Serrato/tecnm-desarrollo-web/tree/v0.1-hito1), [v0.2-hito2](https://github.com/Amanda1Serrato/tecnm-desarrollo-web/tree/v0.2-hito2) y [v0.3-hito3](https://github.com/Amanda1Serrato/tecnm-desarrollo-web/tree/v0.3-hito3); cada uno apunta a un commit distinto y acumulativo.
+- El código fue comprendido y probado por ambos.
+- Las consultas a IA están documentadas en `docs/decisiones.md` (sección *Uso de IA*).
+- No se copió código de otro equipo ni del docente sin citar.
+- No hay secretos ni datos personales en el repositorio.
+
+## 11. Checklist de entrega
+
+- [x] `pytest` en verde (38 pruebas).
+- [x] `/docs` y `/health` responden.
+- [x] SPA responde en `/` y sus estáticos en `/static/*`.
+- [x] Flujo E2E documentado y en verde (registro → login → tablero → tarea → eliminar → 401 → 403).
+- [x] `Dockerfile` y `.dockerignore` (sin `.env`, sin root); sus reglas están verificadas en `tests/test_hito4.py` (el build en sí requiere una máquina con Docker).
+- [x] `.env.example` completo y `.env` fuera del repositorio.
+- [x] README actualizado (instalación, variables, migración, pruebas y demo).
+- [x] Tag `v1.0-final` creado.
+- [x] `docs/decisiones.md` con la página del hito.
+- [ ] Demo de 5 minutos ensayada.
+- [ ] Video de respaldo grabado (opcional).
